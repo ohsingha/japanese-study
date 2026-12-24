@@ -1,1 +1,242 @@
-{}
+{
+ "daily-001": {
+  "normal": "dca505ce32",
+  "slow": "efcc46b689"
+ },
+ "daily-002": {
+  "normal": "d26230a6b4",
+  "slow": "39da02495f"
+ },
+ "daily-003": {
+  "normal": "1dc530c1eb",
+  "slow": "65f3ed8494"
+ },
+ "daily-004": {
+  "normal": "a81e9a3b0c",
+  "slow": "1af019e286"
+ },
+ "daily-005": {
+  "normal": "a48aeac28c",
+  "slow": "f3d5cdb472"
+ },
+ "daily-006": {
+  "normal": "d331a7e92c",
+  "slow": "2cab015948"
+ },
+ "daily-007": {
+  "normal": "8c84a9cc54",
+  "slow": "affd728e9c"
+ },
+ "daily-008": {
+  "normal": "af639af47b",
+  "slow": "ba4d41c9ff"
+ },
+ "daily-009": {
+  "normal": "cd3aea5825",
+  "slow": "d6dd3b8798"
+ },
+ "daily-010": {
+  "normal": "12dfc31295",
+  "slow": "5455312486"
+ },
+ "greeting-001": {
+  "normal": "8d6c456db3",
+  "slow": "3a444d65d3"
+ },
+ "greeting-002": {
+  "normal": "4945ade251",
+  "slow": "c0f4641a36"
+ },
+ "greeting-003": {
+  "normal": "a6f150b03f",
+  "slow": "007f7e49f5"
+ },
+ "greeting-004": {
+  "normal": "74570f7400",
+  "slow": "4f8bd873ee"
+ },
+ "greeting-005": {
+  "normal": "132ce525ea",
+  "slow": "cdc842c0d8"
+ },
+ "greeting-006": {
+  "normal": "ee435ce591",
+  "slow": "d9bc4c82fb"
+ },
+ "greeting-007": {
+  "normal": "62b81f57f2",
+  "slow": "29bf1c7c7d"
+ },
+ "greeting-008": {
+  "normal": "eafe4b2bc6",
+  "slow": "0841885532"
+ },
+ "greeting-009": {
+  "normal": "9f890d4578",
+  "slow": "2cc109e13b"
+ },
+ "greeting-010": {
+  "normal": "86e0d5f026",
+  "slow": "0dbf123604"
+ },
+ "request-001": {
+  "normal": "89928ea4b3",
+  "slow": "d5f0025706"
+ },
+ "request-002": {
+  "normal": "2eabca7296",
+  "slow": "3f93f47838"
+ },
+ "request-003": {
+  "normal": "428eca6dd0",
+  "slow": "06ea577be2"
+ },
+ "request-004": {
+  "normal": "41c122e78d",
+  "slow": "98fb3219a2"
+ },
+ "request-005": {
+  "normal": "000c03a6fc",
+  "slow": "9d1cd639e4"
+ },
+ "request-006": {
+  "normal": "a038e9765a",
+  "slow": "c4d3460108"
+ },
+ "request-007": {
+  "normal": "5ee2e5f2fd",
+  "slow": "3b43e451da"
+ },
+ "request-008": {
+  "normal": "e21b77c69e",
+  "slow": "5a4a3b96f1"
+ },
+ "request-009": {
+  "normal": "e35b5593ab",
+  "slow": "498a325125"
+ },
+ "request-010": {
+  "normal": "5ccf9d664b",
+  "slow": "2c162d504c"
+ },
+ "restaurant-001": {
+  "normal": "29e52e993d",
+  "slow": "647c3b4e7b"
+ },
+ "restaurant-002": {
+  "normal": "ba35c10636",
+  "slow": "580da61665"
+ },
+ "restaurant-003": {
+  "normal": "f39614a013",
+  "slow": "0f695bca6e"
+ },
+ "restaurant-004": {
+  "normal": "0c4d6cb936",
+  "slow": "417ec18da3"
+ },
+ "restaurant-005": {
+  "normal": "4e9b3c9496",
+  "slow": "6ed7b3bd26"
+ },
+ "restaurant-006": {
+  "normal": "6dbb3fb159",
+  "slow": "fdaec7fb5e"
+ },
+ "restaurant-007": {
+  "normal": "24bfc13409",
+  "slow": "ad7713b488"
+ },
+ "restaurant-008": {
+  "normal": "c062774a84",
+  "slow": "874ed376c6"
+ },
+ "restaurant-009": {
+  "normal": "dea81bab6e",
+  "slow": "ce30b002bd"
+ },
+ "restaurant-010": {
+  "normal": "1c22a09c44",
+  "slow": "c80b8613d8"
+ },
+ "shopping-001": {
+  "normal": "39c4ec1e1b",
+  "slow": "a9fe18ab9b"
+ },
+ "shopping-002": {
+  "normal": "d8540f89d2",
+  "slow": "4fecddbd7f"
+ },
+ "shopping-003": {
+  "normal": "ad823101e3",
+  "slow": "f63bc7a40e"
+ },
+ "shopping-004": {
+  "normal": "159b776ef4",
+  "slow": "8a30ed09f5"
+ },
+ "shopping-005": {
+  "normal": "7e482b2b8e",
+  "slow": "12810ee7d8"
+ },
+ "shopping-006": {
+  "normal": "39e675217e",
+  "slow": "bf5169293c"
+ },
+ "shopping-007": {
+  "normal": "242fcba55f",
+  "slow": "9e1e25b035"
+ },
+ "shopping-008": {
+  "normal": "71b515e5bb",
+  "slow": "033ccc0a52"
+ },
+ "shopping-009": {
+  "normal": "6991b2c5fb",
+  "slow": "8bd0264f57"
+ },
+ "shopping-010": {
+  "normal": "004dcaa819",
+  "slow": "b153b88c37"
+ },
+ "transport-001": {
+  "normal": "5d85de8a80",
+  "slow": "5602a24f87"
+ },
+ "transport-002": {
+  "normal": "ef137c0202",
+  "slow": "d4941934b7"
+ },
+ "transport-003": {
+  "normal": "9d2570cac8",
+  "slow": "e202fc1eea"
+ },
+ "transport-004": {
+  "normal": "743b8e99c8",
+  "slow": "ce59b30130"
+ },
+ "transport-005": {
+  "normal": "a31267647a",
+  "slow": "155f138c10"
+ },
+ "transport-006": {
+  "normal": "ef4840d93b",
+  "slow": "e045d502af"
+ },
+ "transport-007": {
+  "normal": "2c4611570e",
+  "slow": "1df3d0bad6"
+ },
+ "transport-008": {
+  "normal": "4324c0ec4f",
+  "slow": "93c2f39d30"
+ },
+ "transport-009": {
+  "normal": "b6aca47fd5",
+  "slow": "7a957fd959"
+ },
+ "transport-010": {
+  "normal": "f50b55e59b",
+  "slow": "cf916b050a"
+ }
+}

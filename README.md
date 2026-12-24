@@ -35,10 +35,10 @@ Claude Code에서 이 저장소를 열고 "식당 문장 10개 추가해줘"라�
 음성을 만들 때만 `speech.platform.bing.com` 접속이 필요합니다. 앱을 쓸 때는 필요 없습니다.
 접속 허용을 묻는 카드가 뜨면 승인하면 됩니다. 직접 바꾸려면:
 
-1. claude.ai/code 에서 입력창 근처의 환경 이름을 눌러 환경 설정(톱니바퀴)을 엽니다.
-2. **Network access**를 `Custom`으로 바꿉니다.
+1. claude.ai/code 세션 상단 제목 옆의 클라우드 환경 메뉴를 열고 **Edit**를 누릅니다.
+2. **Network access**에서 `Limited`(앱에 따라 `Custom`으로 표시)를 고릅니다.
 3. **Allowed domains**에 `speech.platform.bing.com`을 추가합니다.
-4. 기본 패키지 저장소 허용 옵션은 켜 둔 채 저장합니다.
+4. 패키지 저장소 허용(**Allow package managers**) 체크는 켜 둔 채 저장합니다.
 
 ## 내 컴퓨터에서 실행하기 (선택)
 

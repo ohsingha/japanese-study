@@ -20,7 +20,7 @@
 
 주제별 추가 항목:
 - `convenience`: `ja`는 점원이 하는 말, `reply`에 내 대답 `{"ja","pron","ko"}`
-- `casual`: `ja`는 반말·줄임말, `polite`에 정중한 표현 `{"ja","pron"}`, `note`에 짧은 설명
+- `casual`: `ja`는 반말·줄임말, `polite`에 정중한 표현 `{"ja","pron","ko"}`, `note`에 짧은 설명
 
 ## "단어장 정리해줘" 요청 처리
 

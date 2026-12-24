@@ -70,7 +70,7 @@ def check(data, words):
         check_ruby(sid, s["ja"], errors)
     # 내 대답·정중한 표현: 기존 대표 문장과 겹치면 안 됩니다
     for s in data["sentences"]:
-        for part, fields in (("reply", ("ja", "pron", "ko")), ("polite", ("ja", "pron"))):
+        for part, fields in (("reply", ("ja", "pron", "ko")), ("polite", ("ja", "pron", "ko"))):
             if part not in s:
                 continue
             where = f"{s.get('id', '?')} {part}"

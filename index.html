@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <header>
@@ -23,12 +23,22 @@
       <button type="button" data-setting="furigana">후리가나</button>
       <button type="button" data-setting="pron">한글 발음</button>
       <button type="button" data-setting="hideMeaning">해석 가리기</button>
-      <button type="button" id="voice" aria-label="목소리 바꾸기">🔊 Nanami</button>
+      <button type="button" data-setting="weakOnly" hidden>다시 연습만</button>
     </div>
+    <p id="notice" role="status" hidden></p>
   </header>
-  <p id="notice" role="status" hidden></p>
   <main id="list"></main>
-  <footer>음성: Nanami (Microsoft Edge TTS) · 켄자키 = <span class="nowrap">VOICEVOX:剣崎雌雄</span></footer>
-  <script src="js/app.js?v=8"></script>
+  <footer>
+    <button type="button" id="backup-open">학습 기록 백업</button>
+    <section id="backup" hidden>
+      <p>즐겨찾기, 복습 기록, 단어장 대기 목록, 화면 설정을 옮기거나 보관해요.</p>
+      <div class="row"><button type="button" id="backup-save">파일로 저장</button><button type="button" id="backup-copy">내용 복사</button></div>
+      <label class="file">백업 파일 불러오기 <input type="file" id="backup-file" accept=".json,application/json"></label>
+      <textarea id="backup-text" rows="4" aria-label="백업 내용" placeholder="복사해 둔 백업 내용을 여기에 붙여 넣기"></textarea>
+      <div class="row"><button type="button" id="backup-paste">붙여 넣은 내용 불러오기</button></div>
+    </section>
+    <p>음성: <span class="nowrap">VOICEVOX:剣崎雌雄</span></p>
+  </footer>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

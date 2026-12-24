@@ -5,7 +5,7 @@
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; line-height:1.5; }
-header, main, #notice { max-width:640px; margin:0 auto; padding:0 14px; }
+header, main { max-width:640px; margin:0 auto; padding:0 14px; }
 header { position:sticky; top:0; z-index:1; background:var(--bg); padding-top:calc(10px + env(safe-area-inset-top)); padding-bottom:10px; border-bottom:1px solid var(--line); }
 h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 #modes { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
@@ -33,7 +33,7 @@ rt { font-size:.55em; color:var(--sub); }
 .play { display:flex; gap:8px; }
 .play button { flex:1; }
 .play button.playing { border-color:var(--accent); color:var(--accent); font-weight:600; }
-#notice { padding-top:10px; padding-bottom:10px; color:var(--accent); }
+#notice { margin:8px 0 0; font-size:.9rem; color:var(--accent); }
 .empty { text-align:center; color:var(--sub); margin-top:40px; }
 .extra { margin-top:14px; padding-top:10px; border-top:1px dashed var(--line); }
 .extra .ja { font-size:1.15rem; }
@@ -53,3 +53,14 @@ input { flex:1; font-size:16px; }
 textarea { width:100%; margin-top:8px; }
 .inbox { list-style:none; margin:0; padding:0; }
 .inbox li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.by { display:inline-block; font-size:.78rem; color:var(--sub); background:var(--bg); border-radius:999px; padding:1px 10px; margin-bottom:4px; }
+.label + .by { margin-left:6px; }
+.by-them { color:var(--accent); }
+footer button { font-size:.85rem; }
+#backup { text-align:left; margin-top:10px; }
+.row { display:flex; gap:8px; margin:8px 0; }
+.row button { flex:1; }
+.file { display:block; margin:8px 0; }
+.file input { display:block; width:100%; margin-top:4px; }
+#tabs { scroll-padding:0 24px; -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent); mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent); }
+#tabs::after { content:""; flex:0 0 16px; }

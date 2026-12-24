@@ -12,20 +12,17 @@ function save(name, value) {
   catch { notice("이 브라우저에서는 설정과 즐겨찾기를 저장할 수 없어요."); }
 }
 
-const settings = { furigana: true, pron: true, hideMeaning: false, voice: "nanami", ...load("jp.settings", {}) };
-const VOICES = { nanami: { name: "Nanami", folder: "audio" }, kenzaki: { name: "켄자키", folder: "audio/kenzaki" } };
-if (!VOICES[settings.voice]) settings.voice = "nanami";
+const settings = { furigana: true, pron: true, hideMeaning: false, weakOnly: false, ...load("jp.settings", {}) };
+delete settings.voice; // 목소리는 하나만 씁니다
 const favorites = new Set(load("jp.favorites", []));
 let category = load("jp.category", "all");
 let data = { categories: [], sentences: [] };
 let words = [];
 let mode = load("jp.mode", "list");                 // list | listen | words
-const listenScores = load("jp.listen", {});         // 문장 id → 틀린 정도 (0~4)
 let inbox = load("jp.inbox", []);                   // 아직 정리하지 않은 단어
-const heard = new Set(load("jp.heard", []));          // 듣기 연습에서 답한 문장 id
 let current = null;                                 // 듣기 연습 중인 문장
 let lastId = null;
-const manifests = {};                               // 목소리 → 음성 목록
+let audioManifest = {};
 const player = new Audio();
 let playingButton = null;
 
@@ -62,13 +59,10 @@ function stop() {
 async function play(id, speed, button, auto = false) {
   stop();
   notice("");
-  let voice = settings.voice;
-  if (!manifests[voice]?.[id]?.[speed]) voice = "nanami"; // 고른 목소리가 없으면 Nanami로
-  const version = manifests[voice]?.[id]?.[speed];
+  const version = audioManifest[id]?.[speed];
   if (!version) return notice("음성 파일이 아직 없어요.");
-  if (voice !== settings.voice) notice(`${VOICES[settings.voice].name} 음성이 아직 없어 Nanami로 들려드려요.`);
   const file = speed === "normal" ? id : `${id}-${speed}`;
-  player.src = `${VOICES[voice].folder}/${file}.mp3?v=${version}`;
+  player.src = `audio/${file}.mp3?v=${version}`;
   playingButton = button;
   button.classList.add("playing");
   try {
@@ -104,10 +98,14 @@ function playRow(audioId) {
   }));
 }
 
+const BY = { them: "👂 듣는 말", me: "🗣 내가 하는 말", both: "👂🗣 둘 다 쓰는 말" };
+const byTag = (by) => el("span", { className: `by by-${by}` }, BY[by]);
+
 // 내 대답, 정중한 표현, 예문처럼 카드 안에 덧붙는 문장
-function extra(label, part, audioId) {
+function extra(label, part, audioId, by) {
   return el("section", { className: "extra" },
     el("span", { className: "label" }, label),
+    ...(by ? [byTag(by)] : []),
     furigana(part.ja),
     el("p", { className: "pron" }, part.pron),
     ...(part.ko ? [meaning(part.ko)] : []),
@@ -142,12 +140,13 @@ function favButton(id) {
 
 function card(s) {
   return el("article", { className: "card" },
+    byTag(s.by),
     el("div", { className: "top" }, furigana(s.ja), favButton(s.id)),
     el("p", { className: "pron" }, s.pron),
     meaning(s.ko),
     playRow(s.id),
     ...(s.key ? [keyWord(s.key)] : []),
-    ...(s.reply ? [extra("내 대답", s.reply, `${s.id}-reply`)] : []),
+    ...(s.reply ? [extra("내 대답", s.reply, `${s.id}-reply`, "me")] : []),
     ...(s.polite ? [extra("정중하게", s.polite, `${s.id}-polite`)] : []),
     ...(s.casual ? [extra("친구끼리라면", s.casual, `${s.id}-casual`)] : []),
     ...(s.note ? [el("p", { className: "note" }, s.note)] : []));
@@ -165,62 +164,127 @@ function emptyText() {
 
 /* ---------- 듣기 연습 ---------- */
 
-// 몰랐던 문장(최대 13배)과 아직 안 들은 문장(4배)이 더 자주 뽑힙니다
-const weight = (s) => listenScores[s.id] ? 1 + 3 * listenScores[s.id] : heard.has(s.id) ? 1 : 4;
+// 문제별 기록: { weak: 더 맞혀야 하는 횟수, level: 복습 단계, due: 다음 복습 날짜 }
+const GAPS = [1, 3, 7, 14, 30, 60]; // 단계별로 며칠 뒤에 다시 물을지
+const dayString = (later = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + later);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
-// 정중한 표현·반말은 각각 따로 나오는 문제입니다. ("내 대답"은 듣게 될 말이 아니라서 뺍니다)
+// 예전 기록(틀린 점수, 들은 문장)은 처음 한 번 옮겨 옵니다. 예전 기록은 지우지 않습니다.
+function loadReview() {
+  const saved = load("jp.review", null);
+  if (saved) return saved;
+  const scores = load("jp.listen", {});
+  const moved = {};
+  for (const id of new Set([...load("jp.heard", []), ...Object.keys(scores)])) {
+    moved[id] = { weak: scores[id] || 0, level: scores[id] ? 0 : 2, due: dayString() };
+  }
+  return moved;
+}
+const review = loadReview();
+
+const isNew = (x) => !review[x.id];
+const isWeak = (x) => (review[x.id]?.weak || 0) > 0;
+const isDue = (x) => !isNew(x) && review[x.id].due <= dayString();
+let practiceAhead = false; // 오늘 할 것을 끝낸 뒤 "더 듣기"를 누른 상태
+
+// 문장, 내 대답, 정중한 표현, 반말을 각각 따로 출제합니다
 function quizItems(sentences) {
   return sentences.flatMap((s) => [
-    { id: s.id, sentence: s, part: s },
-    ...["polite", "casual"].filter((kind) => s[kind]).map((kind) => ({ id: `${s.id}-${kind}`, sentence: s, part: s[kind] })),
+    { id: s.id, sentence: s, part: s, by: s.by },
+    ...["reply", "polite", "casual"].filter((kind) => s[kind]).map((kind) =>
+      ({ id: `${s.id}-${kind}`, sentence: s, part: s[kind], kind, by: kind === "reply" ? "me" : s.by })),
   ]);
 }
+
+const random = (list) => list[Math.floor(Math.random() * list.length)];
 
 // avoid: 방금 나온 문장. 짝이 되는 표현이 바로 이어지면 답이 보이므로 함께 피합니다
 function pick(pool, avoid) {
   const others = pool.filter((x) => x.sentence.id !== avoid);
   const choices = others.length ? others : pool;
-  let r = Math.random() * choices.reduce((sum, s) => sum + weight(s), 0);
-  return choices.find((s) => (r -= weight(s)) < 0) ?? choices.at(-1) ?? null;
+  if (settings.weakOnly) {
+    // 오늘 아직 안 맞힌 것부터
+    const due = choices.filter(isDue);
+    return random(due.length ? due : choices) ?? null;
+  }
+  const due = choices.filter(isDue);
+  const fresh = choices.filter(isNew);
+  // 복습할 것이 있으면 10번 중 7번은 복습, 나머지는 새 문장
+  if (due.length && (!fresh.length || Math.random() < 0.7)) {
+    const weak = due.filter(isWeak);
+    return random(weak.length ? weak : due);
+  }
+  if (fresh.length) return random(fresh);
+  return practiceAhead ? random(choices) : null;
 }
 
-function mark(s, wrong) {
-  const score = listenScores[s.id] || 0;
-  const next = wrong ? Math.min(score + 2, 4) : Math.max(score - 1, 0);
-  if (next) listenScores[s.id] = next;
-  else delete listenScores[s.id];
-  save("jp.listen", listenScores);
-  heard.add(s.id);
-  save("jp.heard", [...heard]);
+function mark(x, wrong) {
+  const old = review[x.id];
+  if (wrong) {
+    review[x.id] = { weak: 2, level: 0, due: dayString() };
+  } else if (!old) {
+    review[x.id] = { weak: 0, level: 3, due: dayString(GAPS[2]) }; // 처음부터 알아들으면 7일 뒤
+  } else if (old.due <= dayString()) {
+    // 복습 날짜가 된 것만 다음 단계로 올립니다 (같은 날 여러 번 눌러도 한 번만)
+    const weak = Math.max(old.weak - 1, 0);
+    const level = weak ? 0 : Math.min(old.level + 1, GAPS.length);
+    review[x.id] = { weak, level, due: dayString(weak ? 1 : GAPS[level - 1]) };
+  }
+  save("jp.review", review);
 }
 
 // 듣기 연습의 정답 카드: 들려준 문장 하나만 보여줍니다
-function answerCard({ id, sentence, part }) {
-  if (part !== sentence) {
+function answerCard({ id, sentence, part, kind, by }) {
+  const note = sentence.note
+    ? [el("p", { className: "note" }, `원래 문장 설명: ${sentence.note}`)] : [];
+  if (kind) {
+    const label = { reply: "내 대답", polite: "정중한 표현", casual: "친구끼리 말투" }[kind];
     return el("article", { className: "card" },
-      el("span", { className: "label" }, part === sentence.polite ? "정중한 표현" : "친구끼리 말투"),
+      el("span", { className: "label" }, label),
+      byTag(by),
       el("div", { className: "top" }, furigana(part.ja), favButton(sentence.id)),
       el("p", { className: "pron" }, part.pron),
       meaning(part.ko),
-      playRow(id));
+      playRow(id),
+      ...note);
   }
   const { reply, polite, casual, ...alone } = sentence;
   return card(alone);
 }
 
+function statusLine(pool) {
+  const count = (test) => pool.filter(test).length;
+  return el("p", { className: "status" },
+    `문장 ${pool.length}개 · 오늘 복습 ${count(isDue)} · 새 문장 ${count(isNew)} · 다시 연습 ${count(isWeak)}`);
+}
+
 function renderListen() {
-  const pool = quizItems(inCategory());
+  const all = quizItems(inCategory());
+  const pool = settings.weakOnly ? all.filter(isWeak) : all;
   current = pick(pool, lastId);
-  if (!current) return $("list").replaceChildren(emptyText());
+  if (!current) {
+    if (!all.length) return $("list").replaceChildren(emptyText());
+    if (settings.weakOnly) {
+      return $("list").replaceChildren(statusLine(all), el("p", { className: "empty" }, "다시 연습할 문장이 없어요."));
+    }
+    const more = el("button", { type: "button", className: "big" }, "그래도 더 듣기");
+    more.addEventListener("click", () => { practiceAhead = true; renderListen(); });
+    return $("list").replaceChildren(statusLine(all),
+      el("p", { className: "empty" }, "오늘 복습을 다 했어요. 내일 다시 오세요."), more);
+  }
   const item = current;
   lastId = item.sentence.id;
 
   const reveal = el("button", { type: "button", className: "big" }, "정답 보기");
   const controls = playRow(item.id);
   const question = el("article", { className: "card quiz" },
-    el("p", { className: "hint" }, "🎧 듣고 뜻을 떠올려 보세요"), controls, reveal);
-  const weak = pool.filter((x) => listenScores[x.id]).length;
-  const status = el("p", { className: "status" }, `문장 ${pool.length}개 · 안 들은 ${pool.filter((x) => !heard.has(x.id)).length}개 · 다시 연습 ${weak}개`);
+    byTag(item.by),
+    el("p", { className: "hint" }, item.by === "me" ? "🎧 듣고 따라 말해 보세요" : "🎧 듣고 뜻을 떠올려 보세요"),
+    controls, reveal);
+  const status = statusLine(all);
   $("list").replaceChildren(status, question);
 
   reveal.addEventListener("click", () => {
@@ -240,8 +304,10 @@ function renderListen() {
     settings.hideMeaning = false;
     const answer = answerCard(item);
     settings.hideMeaning = hide;
-    const left = listenScores[item.id] || 0; // 점수 = 앞으로 더 알아들어야 하는 횟수
-    const remaining = left ? [el("p", { className: "remaining" }, `다시 연습 문장 · ${left}번 더 알아들으면 목록에서 빠져요`)] : [];
+    const state = review[item.id];
+    const remaining = !state?.weak ? [] : [el("p", { className: "remaining" }, state.due > dayString()
+      ? `다시 연습 문장 · 오늘은 맞혔어요. 내일부터 다시 맞히면 줄어요 (남은 ${state.weak}번)`
+      : `다시 연습 문장 · ${state.weak}번 더 알아들으면 목록에서 빠져요 (하루 한 번씩)`)];
     $("list").replaceChildren(status, ...remaining, el("div", { className: "judge" }, ...answers), answer);
   });
 
@@ -346,6 +412,7 @@ function renderTabs() {
     return b;
   }));
   $("tabs").scrollLeft = left;
+  $("tabs").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 function render() {
@@ -356,6 +423,8 @@ function render() {
   }
   $("tabs").hidden = mode === "words";
   document.querySelector('[data-setting="hideMeaning"]').hidden = mode === "listen";
+  document.querySelector('[data-setting="weakOnly"]').hidden = mode !== "listen";
+  practiceAhead = false;
   renderTabs();
   if (mode === "words") return renderWords();
   if (mode === "listen") return renderListen();
@@ -379,7 +448,6 @@ function applySettings() {
   for (const b of document.querySelectorAll("[data-setting]")) {
     b.setAttribute("aria-pressed", settings[b.dataset.setting]);
   }
-  $("voice").textContent = `🔊 ${VOICES[settings.voice].name}`;
 }
 
 for (const b of document.querySelectorAll("[data-setting]")) {
@@ -388,17 +456,73 @@ for (const b of document.querySelectorAll("[data-setting]")) {
     settings[name] = !settings[name];
     save("jp.settings", settings);
     applySettings();
-    if (name === "hideMeaning") render(); // 듣기 연습에서는 이 버튼이 숨겨집니다
+    if (name === "hideMeaning" || name === "weakOnly") { notice(""); render(); }
   });
 }
 
-$("voice").addEventListener("click", () => {
-  settings.voice = settings.voice === "nanami" ? "kenzaki" : "nanami";
-  save("jp.settings", settings);
-  stop();
-  notice("");
-  applySettings();
-});
+/* ---------- 학습 기록 백업 ---------- */
+
+// 백업에 담는 항목과 올바른 모양
+const isList = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const BACKUP = {
+  "jp.favorites": isList,
+  "jp.review": (v) => isObject(v) && Object.values(v).every((x) =>
+    isObject(x) && Number.isInteger(x.weak) && Number.isInteger(x.level) && typeof x.due === "string"),
+  "jp.inbox": isList,
+  "jp.settings": isObject,
+};
+
+function backupText() {
+  const saved = { "jp.favorites": [...favorites], "jp.review": review, "jp.inbox": inbox, "jp.settings": settings };
+  return JSON.stringify({ app: "japanese-study", version: 1, date: dayString(), data: saved });
+}
+
+function restore(text) {
+  let backup;
+  try { backup = JSON.parse(text); } catch { return notice("백업 내용을 읽을 수 없어요. 전체를 붙여 넣었는지 확인해 주세요."); }
+  const entries = Object.entries(BACKUP);
+  if (backup?.app !== "japanese-study" || !entries.every(([name, ok]) => ok(backup.data?.[name]))) {
+    return notice("이 앱의 백업이 아니거나 내용이 깨졌어요.");
+  }
+  if (!confirm(`${backup.date} 백업으로 덮어쓸까요? 지금 이 기기의 기록은 사라져요.`)) return;
+  try {
+    for (const [name] of entries) localStorage.setItem(name, JSON.stringify(backup.data[name]));
+  } catch {
+    return notice("이 브라우저에서는 저장할 수 없어요.");
+  }
+  location.reload();
+}
+
+function setupBackup() {
+  const box = $("backup-text");
+  $("backup-open").addEventListener("click", () => { $("backup").hidden = !$("backup").hidden; });
+  $("backup-save").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([backupText()], { type: "application/json" }));
+    el("a", { href: url, download: `japanese-study-${dayString()}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    notice("백업 파일을 저장했어요. (다운로드 폴더)");
+  });
+  $("backup-copy").addEventListener("click", async () => {
+    box.value = backupText();
+    try {
+      await navigator.clipboard.writeText(box.value);
+      notice("백업 내용을 복사했어요. 메모장에 붙여 보관하세요.");
+    } catch {
+      box.select();
+      notice("자동 복사가 안 돼요. 아래 글을 길게 눌러 복사해 주세요.");
+    }
+  });
+  $("backup-file").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (file) restore(await file.text());
+    event.target.value = "";
+  });
+  $("backup-paste").addEventListener("click", () => {
+    if (!box.value.trim()) return notice("아래 칸에 백업 내용을 붙여 넣은 뒤 눌러 주세요.");
+    restore(box.value.trim());
+  });
+}
 
 async function fetchJson(url) {
   const res = await fetch(url, { cache: "no-cache" });
@@ -413,9 +537,7 @@ async function init() {
   } catch {
     return notice("문장을 불러오지 못했어요. index.html을 직접 열지 말고 README의 실행 방법을 따라 주세요.");
   }
-  for (const [voice, { folder }] of Object.entries(VOICES)) {
-    manifests[voice] = await fetchJson(`${folder}/manifest.json`).catch(() => ({}));
-  }
+  audioManifest = await fetchJson("audio/manifest.json").catch(() => ({}));
   words = (await fetchJson("data/words.json").catch(() => ({ words: [] }))).words;
   // 정리가 끝난 단어는 대기 목록에서 뺍니다
   const done = new Set(words.flatMap((w) => [same(w.heard), same(plain(w.word))]));
@@ -424,6 +546,7 @@ async function init() {
     inbox = left;
     save("jp.inbox", inbox);
   }
+  setupBackup();
   render();
 }
 init();

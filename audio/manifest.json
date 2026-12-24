@@ -12,8 +12,8 @@
   "slow": "fcb6a8b649"
  },
  "casual-002-polite": {
-  "normal": "c39d5bac55",
-  "slow": "751cd04dde"
+  "normal": "d954f4a444",
+  "slow": "518ad279c8"
  },
  "casual-003": {
   "normal": "0d9619cca3",
@@ -64,8 +64,8 @@
   "slow": "3cbd5911f5"
  },
  "casual-009": {
-  "normal": "08121b693e",
-  "slow": "2d842cd725"
+  "normal": "1043dceae1",
+  "slow": "dc62bbf021"
  },
  "casual-009-polite": {
   "normal": "27f6234a03",
@@ -82,10 +82,6 @@
  "convenience-001": {
   "normal": "b50b58fc5f",
   "slow": "d8a03efe40"
- },
- "convenience-001-reply": {
-  "normal": "1f74c037ea",
-  "slow": "a603301851"
  },
  "convenience-002": {
   "normal": "5d8f1609d7",
@@ -188,8 +184,8 @@
   "slow": "af00c1a848"
  },
  "core-004-polite": {
-  "normal": "a13e368c3e",
-  "slow": "6a877535d0"
+  "normal": "a8e9f64acc",
+  "slow": "2fbe6cb955"
  },
  "core-005": {
   "normal": "114688b3d9",
@@ -300,8 +296,8 @@
   "slow": "44d2c3f133"
  },
  "core-018-polite": {
-  "normal": "dc513c0033",
-  "slow": "d0932f6de7"
+  "normal": "8023b0b28a",
+  "slow": "f22227f5ba"
  },
  "core-019": {
   "normal": "4e0753bbfe",
@@ -668,8 +664,8 @@
   "slow": "2eb272454a"
  },
  "guide-008": {
-  "normal": "e9f3719901",
-  "slow": "3be31e49a7"
+  "normal": "36eb273b06",
+  "slow": "fb4b5ab678"
  },
  "guide-009": {
   "normal": "f17abe1774",
@@ -700,8 +696,8 @@
   "slow": "fd28eb1cd5"
  },
  "guide-013-casual": {
-  "normal": "dd63fbf6fc",
-  "slow": "6aa6527020"
+  "normal": "b38fa05f25",
+  "slow": "a3d4542d6b"
  },
  "guide-014": {
   "normal": "cf9dc3bd09",
@@ -752,12 +748,12 @@
   "slow": "55df9e55e0"
  },
  "guide-020": {
-  "normal": "25da79085e",
-  "slow": "dbc8c9603a"
+  "normal": "10c4640bd3",
+  "slow": "947cc188a4"
  },
  "guide-020-casual": {
-  "normal": "51d810c55e",
-  "slow": "8ead3dbded"
+  "normal": "18e430bc78",
+  "slow": "c36af7fd00"
  },
  "request-001": {
   "normal": "89928ea4b3",
@@ -824,8 +820,8 @@
   "slow": "fdaec7fb5e"
  },
  "restaurant-007": {
-  "normal": "24bfc13409",
-  "slow": "ad7713b488"
+  "normal": "14e69163a5",
+  "slow": "d4da1406d2"
  },
  "restaurant-008": {
   "normal": "c062774a84",
@@ -852,8 +848,8 @@
   "slow": "f63bc7a40e"
  },
  "shopping-004": {
-  "normal": "159b776ef4",
-  "slow": "8a30ed09f5"
+  "normal": "6d2c5d2a6b",
+  "slow": "33798fa304"
  },
  "shopping-005": {
   "normal": "7e482b2b8e",
@@ -916,8 +912,8 @@
   "slow": "ffc2e81d9e"
  },
  "staff-005-reply": {
-  "normal": "bfaa09f31b",
-  "slow": "6c81afb95f"
+  "normal": "7578c5aca1",
+  "slow": "50b6c250bd"
  },
  "staff-006": {
   "normal": "3f21310d58",
@@ -1020,8 +1016,8 @@
   "slow": "cd30afc656"
  },
  "staff-018-reply": {
-  "normal": "37c8939ab7",
-  "slow": "a838eb2153"
+  "normal": "1f74c037ea",
+  "slow": "a603301851"
  },
  "staff-019": {
   "normal": "d828e80da9",

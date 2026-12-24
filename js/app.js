@@ -198,6 +198,7 @@ function mark(s, wrong) {
 function answerCard({ id, sentence, part }) {
   if (part !== sentence) {
     return el("article", { className: "card" },
+      el("span", { className: "label" }, part === sentence.polite ? "정중한 표현" : "친구끼리 말투"),
       el("div", { className: "top" }, furigana(part.ja), favButton(sentence.id)),
       el("p", { className: "pron" }, part.pron),
       meaning(part.ko),

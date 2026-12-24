@@ -1,6 +1,6 @@
 # 일본어 회화 공부 앱
 
-후리가나·한글 발음·해석과 음성(Nanami)으로 일본어 회화를 연습하는 웹앱입니다.
+후리가나·한글 발음·해석과 음성(Nanami·켄자키 중 선택)으로 일본어 회화를 연습하는 웹앱입니다.
 주소: https://ohsingha.github.io/japanese-study/
 
 ## 휴대폰에서 열기 (GitHub Pages, 처음 한 번만 설정)

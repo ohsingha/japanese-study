@@ -22,9 +22,10 @@
 2. `sentences` 배열 끝에 한 줄에 하나씩 추가한다.
    - `id`: `주제id-세 자리 번호` (그 주제의 마지막 번호 다음. 기존 id는 바꾸지 않는다: 즐겨찾기가 id로 저장된다)
    - `ja`: 모든 한자에 `{漢字|かんじ}` 형식으로 후리가나
-   - `pron`: 한글 발음. 조사 は→와, へ→에. 장음은 `-`. か행은 카키쿠케코, た·て·と는 타·테·토
+   - `pron`: 한글 발음. 조사 は→와, へ→에. 장음은 `-`. か행은 카키쿠케코, た·て·と는 타·테·토. 言う는 `유-`
+     `ん`: ま·ば·ぱ행 앞 ㅁ, か·が행 앞 ㅇ, さ·ざ·た·だ·な·ら행 앞 ㄴ, 그 밖(끝·쉼표·모음·は·や·わ 앞) ㅇ. 예외: ごめん=고멘
    - `ko`: 자연스러운 한국어 해석
-   - `tts` (선택): 음성이 한자를 잘못 읽을 때만, 읽을 내용을 가나로 적는다
+   - `tts` (선택): 음성이 한자를 잘못 읽거나 읽기가 둘 이상인 한자(辛い, 他, 明日, 辺, 止まり 등)일 때, 읽을 내용을 가나로 적는다 (두 목소리 공통)
 3. `python3 scripts/generate_audio.py` 실행 (필요하면 먼저 `pip install -r requirements.txt`).
    없는 음성만 만든다. 검사 오류(중복, 후리가나 누락)는 고치고 다시 실행한다.
 4. `data/`와 `audio/`를 함께 커밋하고 푸시한다.
@@ -34,7 +35,7 @@
 - `core`: 자주 쓰는 단어 하나가 든 짧은 문장(주로 반말). `key`에 `{"word","ko"}`(기본형), `polite`에 정중한 표현. 핵심 단어는 서로 겹치지 않게
 - `staff`: `ja`는 점원이 하는 말, `reply`에 내 대답, `note`에 어려운 높임말 설명
 - `guide`: 안내방송은 `note`, 길 안내 대답은 `casual`에 반말 `{"ja","pron","ko"}`
-- `convenience`: `ja`는 점원이 하는 말, `reply`에 내 대답 `{"ja","pron","ko"}`
+- `convenience`: `ja`는 점원이 하는 말, `reply`에 내 대답 `{"ja","pron","ko"}` (대답하지 않는 상황이면 빼고 `note`로 안내)
 - `casual`: `ja`는 반말·줄임말, `polite`에 정중한 표현 `{"ja","pron","ko"}`, `note`에 짧은 설명
 
 ## 목소리 두 가지
@@ -78,4 +79,4 @@ curl --noproxy '*' --retry 60 --retry-delay 2 --retry-all-errors http://127.0.0.
 
 ## 주제 id
 
-core(핵심 단어), staff(점원 말), guide(안내방송·길 안내), greeting(인사), restaurant(식당·카페), shopping(쇼핑), transport(길·교통), daily(일상 대화), request(부탁·되묻기)
+core(핵심 단어), staff(점원 말), guide(안내방송·길 안내), convenience(편의점), casual(반말·줄임말), greeting(인사), restaurant(식당·카페), shopping(쇼핑), transport(길·교통), daily(일상 대화), request(부탁·되묻기)

@@ -134,6 +134,7 @@ function card(s) {
     playRow(s.id),
     ...(s.reply ? [extra("내 대답", s.reply, `${s.id}-reply`)] : []),
     ...(s.polite ? [extra("정중하게", s.polite, `${s.id}-polite`)] : []),
+    ...(s.casual ? [extra("친구끼리라면", s.casual, `${s.id}-casual`)] : []),
     ...(s.note ? [el("p", { className: "note" }, s.note)] : []));
 }
 

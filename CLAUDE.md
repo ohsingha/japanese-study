@@ -31,6 +31,8 @@
    휴대폰 앱은 `main`을 보여준다. 사용자가 반영을 말하지 않았으면 합칠지 묻는다.
 
 주제별 추가 항목:
+- `staff`: `ja`는 점원이 하는 말, `reply`에 내 대답, `note`에 어려운 높임말 설명
+- `guide`: 안내방송은 `note`, 길 안내 대답은 `casual`에 반말 `{"ja","pron","ko"}`
 - `convenience`: `ja`는 점원이 하는 말, `reply`에 내 대답 `{"ja","pron","ko"}`
 - `casual`: `ja`는 반말·줄임말, `polite`에 정중한 표현 `{"ja","pron","ko"}`, `note`에 짧은 설명
 
@@ -57,4 +59,4 @@
 
 ## 주제 id
 
-greeting(인사), restaurant(식당·카페), shopping(쇼핑), transport(길·교통), daily(일상 대화), request(부탁·되묻기)
+staff(점원 말), guide(안내방송·길 안내), greeting(인사), restaurant(식당·카페), shopping(쇼핑), transport(길·교통), daily(일상 대화), request(부탁·되묻기)

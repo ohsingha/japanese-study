@@ -70,7 +70,7 @@ def check(data, words):
         check_ruby(sid, s["ja"], errors)
     # 내 대답·정중한 표현: 기존 대표 문장과 겹치면 안 됩니다
     for s in data["sentences"]:
-        for part, fields in (("reply", ("ja", "pron", "ko")), ("polite", ("ja", "pron", "ko"))):
+        for part, fields in (("reply", ("ja", "pron", "ko")), ("polite", ("ja", "pron", "ko")), ("casual", ("ja", "pron", "ko"))):
             if part not in s:
                 continue
             where = f"{s.get('id', '?')} {part}"
@@ -112,7 +112,7 @@ def audio_items(data, words):
     """(음성 id, 읽을 글) 목록. 음성 id가 곧 mp3 파일 이름입니다."""
     for s in data["sentences"]:
         yield s["id"], s.get("tts") or plain(s["ja"])
-        for part in ("reply", "polite"):
+        for part in ("reply", "polite", "casual"):
             if part in s:
                 yield f"{s['id']}-{part}", s[part].get("tts") or plain(s[part]["ja"])
     for w in words["words"]:

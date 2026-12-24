@@ -239,6 +239,126 @@
   "normal": "86e0d5f026",
   "slow": "0dbf123604"
  },
+ "guide-001": {
+  "normal": "853c08349f",
+  "slow": "339e92a514"
+ },
+ "guide-002": {
+  "normal": "44b320d4f1",
+  "slow": "4cea56d4e3"
+ },
+ "guide-003": {
+  "normal": "e96a00c5fb",
+  "slow": "f0d15fc68c"
+ },
+ "guide-004": {
+  "normal": "93044229e3",
+  "slow": "f7e181a2b9"
+ },
+ "guide-005": {
+  "normal": "7ba3b039c9",
+  "slow": "0c1f57cdbf"
+ },
+ "guide-006": {
+  "normal": "4797a2a6fd",
+  "slow": "3ce7a0da95"
+ },
+ "guide-007": {
+  "normal": "237125bc32",
+  "slow": "2eb272454a"
+ },
+ "guide-008": {
+  "normal": "e9f3719901",
+  "slow": "3be31e49a7"
+ },
+ "guide-009": {
+  "normal": "f17abe1774",
+  "slow": "6eebb4c3fa"
+ },
+ "guide-010": {
+  "normal": "5424696af4",
+  "slow": "48ace4b29d"
+ },
+ "guide-011": {
+  "normal": "3a0b2fa66e",
+  "slow": "9359ba6452"
+ },
+ "guide-011-casual": {
+  "normal": "38b6f11992",
+  "slow": "49294e5be9"
+ },
+ "guide-012": {
+  "normal": "2690595344",
+  "slow": "e087b50f79"
+ },
+ "guide-012-casual": {
+  "normal": "b481eadf82",
+  "slow": "a8b46bd1ab"
+ },
+ "guide-013": {
+  "normal": "3a821243e7",
+  "slow": "fd28eb1cd5"
+ },
+ "guide-013-casual": {
+  "normal": "dd63fbf6fc",
+  "slow": "6aa6527020"
+ },
+ "guide-014": {
+  "normal": "cf9dc3bd09",
+  "slow": "a00c1c7bbc"
+ },
+ "guide-014-casual": {
+  "normal": "8b783c1008",
+  "slow": "3aecae0b45"
+ },
+ "guide-015": {
+  "normal": "91e58738aa",
+  "slow": "3e61463f6e"
+ },
+ "guide-015-casual": {
+  "normal": "2e3c0adef1",
+  "slow": "1002f2778f"
+ },
+ "guide-016": {
+  "normal": "7c90ac93a1",
+  "slow": "b2ac2b2390"
+ },
+ "guide-016-casual": {
+  "normal": "17aaa8da0c",
+  "slow": "834bd0c525"
+ },
+ "guide-017": {
+  "normal": "de790e1da9",
+  "slow": "63e20e4ec4"
+ },
+ "guide-017-casual": {
+  "normal": "bba996497f",
+  "slow": "aa512d5ba2"
+ },
+ "guide-018": {
+  "normal": "29d2da6443",
+  "slow": "5cb2c63aa6"
+ },
+ "guide-018-casual": {
+  "normal": "7bcbc3a803",
+  "slow": "c2a9557e1b"
+ },
+ "guide-019": {
+  "normal": "706d6ad2da",
+  "slow": "7a7e4c1fba"
+ },
+ "guide-019-casual": {
+  "normal": "e9d0e7dbf2",
+  "slow": "55df9e55e0"
+ },
+ "guide-020": {
+  "normal": "25da79085e",
+  "slow": "dbc8c9603a"
+ },
+ "guide-020-casual": {
+  "normal": "51d810c55e",
+  "slow": "8ead3dbded"
+ },
  "request-001": {
   "normal": "89928ea4b3",
   "slow": "d5f0025706"
@@ -358,6 +478,166 @@
  "shopping-010": {
   "normal": "004dcaa819",
   "slow": "b153b88c37"
+ },
+ "staff-001": {
+  "normal": "fc6d7e90da",
+  "slow": "b99afad46c"
+ },
+ "staff-001-reply": {
+  "normal": "1a45558ade",
+  "slow": "d7aeb9a376"
+ },
+ "staff-002": {
+  "normal": "546cf33a62",
+  "slow": "0d923c5c92"
+ },
+ "staff-002-reply": {
+  "normal": "210466bf02",
+  "slow": "5cc47b0220"
+ },
+ "staff-003": {
+  "normal": "f53817777e",
+  "slow": "16a0fd9c25"
+ },
+ "staff-003-reply": {
+  "normal": "ae30a7f625",
+  "slow": "00771fb8dc"
+ },
+ "staff-004": {
+  "normal": "e7b397a7a3",
+  "slow": "946044bf65"
+ },
+ "staff-004-reply": {
+  "normal": "d50cf8b709",
+  "slow": "8a0e8ab5a2"
+ },
+ "staff-005": {
+  "normal": "68d8decb0f",
+  "slow": "ffc2e81d9e"
+ },
+ "staff-005-reply": {
+  "normal": "bfaa09f31b",
+  "slow": "6c81afb95f"
+ },
+ "staff-006": {
+  "normal": "3f21310d58",
+  "slow": "167467ab1e"
+ },
+ "staff-006-reply": {
+  "normal": "79bfe88076",
+  "slow": "9ae24eaf50"
+ },
+ "staff-007": {
+  "normal": "f06315b748",
+  "slow": "ebac4487e5"
+ },
+ "staff-007-reply": {
+  "normal": "9f5c26dcb5",
+  "slow": "674481a56f"
+ },
+ "staff-008": {
+  "normal": "0002852057",
+  "slow": "9fc6d00360"
+ },
+ "staff-008-reply": {
+  "normal": "07fa755824",
+  "slow": "d2b64bfd67"
+ },
+ "staff-009": {
+  "normal": "2236c46dd0",
+  "slow": "df00e974c3"
+ },
+ "staff-009-reply": {
+  "normal": "40608a25be",
+  "slow": "fb43cfebb3"
+ },
+ "staff-010": {
+  "normal": "fb1645460e",
+  "slow": "9e42534acc"
+ },
+ "staff-010-reply": {
+  "normal": "1ee18e8121",
+  "slow": "86d2c06246"
+ },
+ "staff-011": {
+  "normal": "887a24efdf",
+  "slow": "c0e4654805"
+ },
+ "staff-011-reply": {
+  "normal": "2512522503",
+  "slow": "eaf609ef78"
+ },
+ "staff-012": {
+  "normal": "d2eda3261e",
+  "slow": "32563b0bef"
+ },
+ "staff-012-reply": {
+  "normal": "e0d13820cb",
+  "slow": "e9257399e4"
+ },
+ "staff-013": {
+  "normal": "05bbca95d4",
+  "slow": "b8df8066f4"
+ },
+ "staff-013-reply": {
+  "normal": "bfc63d601d",
+  "slow": "8ccb019c96"
+ },
+ "staff-014": {
+  "normal": "0916c4d998",
+  "slow": "ccee656d7a"
+ },
+ "staff-014-reply": {
+  "normal": "c218b66a72",
+  "slow": "e687f0dc05"
+ },
+ "staff-015": {
+  "normal": "7486f407ad",
+  "slow": "764e4fa21f"
+ },
+ "staff-015-reply": {
+  "normal": "5ea0faea80",
+  "slow": "e125f4b4b2"
+ },
+ "staff-016": {
+  "normal": "0a90e8285a",
+  "slow": "c059ab5339"
+ },
+ "staff-016-reply": {
+  "normal": "6dbf5f49b1",
+  "slow": "021e1ad707"
+ },
+ "staff-017": {
+  "normal": "ab4fb2a571",
+  "slow": "9096fb1d4c"
+ },
+ "staff-017-reply": {
+  "normal": "a615b38698",
+  "slow": "4f86a902f6"
+ },
+ "staff-018": {
+  "normal": "f54ce72ae2",
+  "slow": "cd30afc656"
+ },
+ "staff-018-reply": {
+  "normal": "37c8939ab7",
+  "slow": "a838eb2153"
+ },
+ "staff-019": {
+  "normal": "d828e80da9",
+  "slow": "bb7d633889"
+ },
+ "staff-019-reply": {
+  "normal": "5eb0128c82",
+  "slow": "c8cbc016a4"
+ },
+ "staff-020": {
+  "normal": "6ed2e550b4",
+  "slow": "2f5ad276a9"
+ },
+ "staff-020-reply": {
+  "normal": "1f74c037ea",
+  "slow": "a603301851"
  },
  "transport-001": {
   "normal": "5d85de8a80",

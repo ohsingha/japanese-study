@@ -20,6 +20,7 @@ let words = [];
 let mode = load("jp.mode", "list");                 // list | listen | words
 const listenScores = load("jp.listen", {});         // 문장 id → 틀린 정도 (0~4)
 let inbox = load("jp.inbox", []);                   // 아직 정리하지 않은 단어
+const heard = new Set(load("jp.heard", []));          // 듣기 연습에서 답한 문장 id
 let current = null;                                 // 듣기 연습 중인 문장
 let lastId = null;
 let audioManifest = {};
@@ -108,6 +109,14 @@ function extra(label, part, audioId) {
     playRow(audioId));
 }
 
+// 문장에서 익힐 핵심 단어
+function keyWord(word) {
+  return el("section", { className: "extra" },
+    el("span", { className: "label" }, "핵심 단어"),
+    furigana(word.word),
+    meaning(word.ko));
+}
+
 function favButton(id) {
   const fav = el("button", { type: "button", className: "fav" });
   const showFav = () => {
@@ -132,6 +141,7 @@ function card(s) {
     el("p", { className: "pron" }, s.pron),
     meaning(s.ko),
     playRow(s.id),
+    ...(s.key ? [keyWord(s.key)] : []),
     ...(s.reply ? [extra("내 대답", s.reply, `${s.id}-reply`)] : []),
     ...(s.polite ? [extra("정중하게", s.polite, `${s.id}-polite`)] : []),
     ...(s.casual ? [extra("친구끼리라면", s.casual, `${s.id}-casual`)] : []),
@@ -150,8 +160,8 @@ function emptyText() {
 
 /* ---------- 듣기 연습 ---------- */
 
-// 틀린 문장일수록 뽑힐 확률이 높습니다 (보통의 1배 → 최대 13배)
-const weight = (s) => 1 + 3 * (listenScores[s.id] || 0);
+// 몰랐던 문장(최대 13배)과 아직 안 들은 문장(4배)이 더 자주 뽑힙니다
+const weight = (s) => listenScores[s.id] ? 1 + 3 * listenScores[s.id] : heard.has(s.id) ? 1 : 4;
 
 function pick(pool, avoid) {
   const choices = pool.length > 1 ? pool.filter((s) => s.id !== avoid) : pool;
@@ -165,6 +175,8 @@ function mark(s, wrong) {
   if (next) listenScores[s.id] = next;
   else delete listenScores[s.id];
   save("jp.listen", listenScores);
+  heard.add(s.id);
+  save("jp.heard", [...heard]);
 }
 
 function renderListen() {
@@ -179,12 +191,12 @@ function renderListen() {
   const question = el("article", { className: "card quiz" },
     el("p", { className: "hint" }, "🎧 듣고 뜻을 떠올려 보세요"), controls, reveal);
   const weak = pool.filter((x) => listenScores[x.id]).length;
-  const status = el("p", { className: "status" }, `문장 ${pool.length}개 · 다시 연습할 문장 ${weak}개`);
+  const status = el("p", { className: "status" }, `문장 ${pool.length}개 · 안 들은 ${pool.filter((x) => !heard.has(x.id)).length}개 · 다시 연습 ${weak}개`);
   $("list").replaceChildren(status, question);
 
   reveal.addEventListener("click", () => {
     stop();
-    const answers = [["⭕ 맞았어", false], ["❌ 틀렸어", true]].map(([label, wrong]) => {
+    const answers = [["⭕ 알아들었어", false], ["❌ 몰랐어", true]].map(([label, wrong]) => {
       const b = el("button", { type: "button" }, label);
       b.addEventListener("click", () => {
         mark(s, wrong);

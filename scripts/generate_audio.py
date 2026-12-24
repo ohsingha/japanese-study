@@ -48,7 +48,7 @@ def missing_fields(item, fields):
 
 
 def check(data, words):
-    errors, ids, seen = [], set(), {}
+    errors, ids, seen, key_words = [], set(), {}, {}
     categories = {c["id"] for c in data["categories"]}
     for s in data["sentences"]:
         sid = s.get("id", "?")
@@ -68,6 +68,15 @@ def check(data, words):
             errors.append(f"{sid}: {seen[k]} 와 같은 문장")
         seen[k] = sid
         check_ruby(sid, s["ja"], errors)
+        if s["category"] == "core" or "key" in s:
+            word = s.get("key") or {}
+            if missing_fields(word, ("word", "ko")):
+                errors.append(f"{sid}: key에는 word와 ko가 필요")
+                continue
+            check_ruby(f"{sid} key", word["word"], errors)
+            if word["word"] in key_words:
+                errors.append(f"{sid}: {key_words[word['word']]} 와 핵심 단어가 같음")
+            key_words[word["word"]] = sid
     # 내 대답·정중한 표현: 기존 대표 문장과 겹치면 안 됩니다
     for s in data["sentences"]:
         for part, fields in (("reply", ("ja", "pron", "ko")), ("polite", ("ja", "pron", "ko")), ("casual", ("ja", "pron", "ko"))):

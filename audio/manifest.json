@@ -159,6 +159,406 @@
   "normal": "e31fa1b0f3",
   "slow": "00c3f6ee4d"
  },
+ "core-001": {
+  "normal": "9502e1fe4d",
+  "slow": "adbc9a265f"
+ },
+ "core-001-polite": {
+  "normal": "ee48c08f37",
+  "slow": "710dbb55a0"
+ },
+ "core-002": {
+  "normal": "aaaaecb3c4",
+  "slow": "8af9b5210e"
+ },
+ "core-002-polite": {
+  "normal": "2fb3fcc334",
+  "slow": "5d043a64d0"
+ },
+ "core-003": {
+  "normal": "ff9fe2d79e",
+  "slow": "db357d5bb6"
+ },
+ "core-003-polite": {
+  "normal": "8aeec9159b",
+  "slow": "b3dcebde3d"
+ },
+ "core-004": {
+  "normal": "d59ad1a24b",
+  "slow": "af00c1a848"
+ },
+ "core-004-polite": {
+  "normal": "a13e368c3e",
+  "slow": "6a877535d0"
+ },
+ "core-005": {
+  "normal": "114688b3d9",
+  "slow": "8c97234f6d"
+ },
+ "core-005-polite": {
+  "normal": "c4f5f7103b",
+  "slow": "ca8f519506"
+ },
+ "core-006": {
+  "normal": "8f761127cb",
+  "slow": "64c2725275"
+ },
+ "core-006-polite": {
+  "normal": "2a52ed5167",
+  "slow": "508dd3072f"
+ },
+ "core-007": {
+  "normal": "c4eda0428a",
+  "slow": "e5c043a344"
+ },
+ "core-007-polite": {
+  "normal": "19f4933cd3",
+  "slow": "9a295bb318"
+ },
+ "core-008": {
+  "normal": "da0ce290ad",
+  "slow": "40d347cbab"
+ },
+ "core-008-polite": {
+  "normal": "7bdf94cd82",
+  "slow": "6a03356889"
+ },
+ "core-009": {
+  "normal": "1199be441e",
+  "slow": "81bec14537"
+ },
+ "core-009-polite": {
+  "normal": "76a7720189",
+  "slow": "b119acd73e"
+ },
+ "core-010": {
+  "normal": "d86fac13e4",
+  "slow": "e6f1767727"
+ },
+ "core-010-polite": {
+  "normal": "e5a5309686",
+  "slow": "d55a227a3f"
+ },
+ "core-011": {
+  "normal": "36d5468389",
+  "slow": "410bd4156e"
+ },
+ "core-011-polite": {
+  "normal": "69b7c246ff",
+  "slow": "f720b9de89"
+ },
+ "core-012": {
+  "normal": "4879ef4d65",
+  "slow": "6633b80500"
+ },
+ "core-012-polite": {
+  "normal": "f83c34e844",
+  "slow": "e9c38a87d6"
+ },
+ "core-013": {
+  "normal": "3e0c69b4df",
+  "slow": "d001ccc39b"
+ },
+ "core-013-polite": {
+  "normal": "a4e4f61440",
+  "slow": "9f27118c5d"
+ },
+ "core-014": {
+  "normal": "1558b1cae5",
+  "slow": "61c81af7c8"
+ },
+ "core-014-polite": {
+  "normal": "4add4ec131",
+  "slow": "80b79ba961"
+ },
+ "core-015": {
+  "normal": "60a05a90a8",
+  "slow": "be0e7e3c2f"
+ },
+ "core-015-polite": {
+  "normal": "b5b7efbda7",
+  "slow": "c3c498022c"
+ },
+ "core-016": {
+  "normal": "0651f4520e",
+  "slow": "97ba10377f"
+ },
+ "core-016-polite": {
+  "normal": "681e6beb59",
+  "slow": "053596a49e"
+ },
+ "core-017": {
+  "normal": "c39528d185",
+  "slow": "b850789e24"
+ },
+ "core-017-polite": {
+  "normal": "7b0cc871b4",
+  "slow": "eab99b094d"
+ },
+ "core-018": {
+  "normal": "2c79f3ea23",
+  "slow": "44d2c3f133"
+ },
+ "core-018-polite": {
+  "normal": "dc513c0033",
+  "slow": "d0932f6de7"
+ },
+ "core-019": {
+  "normal": "4e0753bbfe",
+  "slow": "0b3cedbf36"
+ },
+ "core-019-polite": {
+  "normal": "5255e07bf0",
+  "slow": "a75b04f346"
+ },
+ "core-020": {
+  "normal": "bc55d1fceb",
+  "slow": "a34a67e465"
+ },
+ "core-020-polite": {
+  "normal": "ed32e59d63",
+  "slow": "3077d78419"
+ },
+ "core-021": {
+  "normal": "426efbb71f",
+  "slow": "b9f85936b2"
+ },
+ "core-021-polite": {
+  "normal": "ee8bd5d7f3",
+  "slow": "6523d2e50b"
+ },
+ "core-022": {
+  "normal": "65fe989155",
+  "slow": "877a04c40e"
+ },
+ "core-022-polite": {
+  "normal": "9550f437ee",
+  "slow": "ed3cb9fad3"
+ },
+ "core-023": {
+  "normal": "f67f38b0c8",
+  "slow": "1033c9ddd3"
+ },
+ "core-023-polite": {
+  "normal": "633b9d578b",
+  "slow": "bfc1279f23"
+ },
+ "core-024": {
+  "normal": "f45e7f031c",
+  "slow": "7741416725"
+ },
+ "core-024-polite": {
+  "normal": "840a393917",
+  "slow": "e82c3fca55"
+ },
+ "core-025": {
+  "normal": "4b96654126",
+  "slow": "c2285c03c2"
+ },
+ "core-025-polite": {
+  "normal": "e1ad672efa",
+  "slow": "e2de42e64a"
+ },
+ "core-026": {
+  "normal": "f713f122e2",
+  "slow": "902d6319e8"
+ },
+ "core-026-polite": {
+  "normal": "6b41bed3ac",
+  "slow": "e5e6ab1de9"
+ },
+ "core-027": {
+  "normal": "7d5c3c8d51",
+  "slow": "920ebc7f72"
+ },
+ "core-027-polite": {
+  "normal": "1860c91f7c",
+  "slow": "a8a3273efd"
+ },
+ "core-028": {
+  "normal": "a00f87e2dd",
+  "slow": "44228fd348"
+ },
+ "core-028-polite": {
+  "normal": "5ee51ca3ee",
+  "slow": "e792a4c254"
+ },
+ "core-029": {
+  "normal": "bb1547e358",
+  "slow": "0e0a14121b"
+ },
+ "core-029-polite": {
+  "normal": "fcb34886e1",
+  "slow": "b0e7972e9a"
+ },
+ "core-030": {
+  "normal": "929c99d815",
+  "slow": "51d8edff47"
+ },
+ "core-030-polite": {
+  "normal": "b1179af60a",
+  "slow": "6513d6a129"
+ },
+ "core-031": {
+  "normal": "b644e05dc5",
+  "slow": "1708c77335"
+ },
+ "core-031-polite": {
+  "normal": "3a8f055b11",
+  "slow": "7ebdd9d63a"
+ },
+ "core-032": {
+  "normal": "b6fd249cc3",
+  "slow": "3e74b25e28"
+ },
+ "core-032-polite": {
+  "normal": "5ad95995a0",
+  "slow": "cce7b6dc7e"
+ },
+ "core-033": {
+  "normal": "ab5a097039",
+  "slow": "b3fb366019"
+ },
+ "core-033-polite": {
+  "normal": "54f620bf5d",
+  "slow": "2eec6f9117"
+ },
+ "core-034": {
+  "normal": "26caccd39e",
+  "slow": "3284939696"
+ },
+ "core-034-polite": {
+  "normal": "8c2a8b7d8e",
+  "slow": "c59d9beb3f"
+ },
+ "core-035": {
+  "normal": "f0e63a0abb",
+  "slow": "29241ecffe"
+ },
+ "core-035-polite": {
+  "normal": "6f0aecc612",
+  "slow": "22efbce868"
+ },
+ "core-036": {
+  "normal": "525b4b1e50",
+  "slow": "ffc19e635e"
+ },
+ "core-036-polite": {
+  "normal": "5a776213ea",
+  "slow": "f211ab40a0"
+ },
+ "core-037": {
+  "normal": "3d3f824335",
+  "slow": "a568cb0d24"
+ },
+ "core-037-polite": {
+  "normal": "f00dadbec5",
+  "slow": "8f452eb82d"
+ },
+ "core-038": {
+  "normal": "92adee975b",
+  "slow": "db7b0cd198"
+ },
+ "core-038-polite": {
+  "normal": "39a3ba7e65",
+  "slow": "4a6eb6048d"
+ },
+ "core-039": {
+  "normal": "0d05ace7be",
+  "slow": "47501e6ed2"
+ },
+ "core-039-polite": {
+  "normal": "31bf49eb2e",
+  "slow": "a7006976bd"
+ },
+ "core-040": {
+  "normal": "b751061128",
+  "slow": "45ed558770"
+ },
+ "core-040-polite": {
+  "normal": "06f0664955",
+  "slow": "168713c78b"
+ },
+ "core-041": {
+  "normal": "f61786699e",
+  "slow": "443418cde5"
+ },
+ "core-041-polite": {
+  "normal": "e29f14006b",
+  "slow": "9d85426034"
+ },
+ "core-042": {
+  "normal": "eb115e8cdd",
+  "slow": "61eef92de6"
+ },
+ "core-042-polite": {
+  "normal": "9ab49269d3",
+  "slow": "cb8137ebc3"
+ },
+ "core-043": {
+  "normal": "79b424c2f8",
+  "slow": "cfafb41d0f"
+ },
+ "core-043-polite": {
+  "normal": "7cfc83bd4f",
+  "slow": "89de36e4c2"
+ },
+ "core-044": {
+  "normal": "8d60729075",
+  "slow": "1cff9474a6"
+ },
+ "core-044-polite": {
+  "normal": "fa3a9ad771",
+  "slow": "efa62057bd"
+ },
+ "core-045": {
+  "normal": "0c1cadc895",
+  "slow": "c77ff29f30"
+ },
+ "core-045-polite": {
+  "normal": "f0b3dd310b",
+  "slow": "530bcdd2e1"
+ },
+ "core-046": {
+  "normal": "734391e2d2",
+  "slow": "4048783f33"
+ },
+ "core-046-polite": {
+  "normal": "ec4325a1d6",
+  "slow": "6301bb9d1f"
+ },
+ "core-047": {
+  "normal": "cc80c74437",
+  "slow": "80d802e4e3"
+ },
+ "core-047-polite": {
+  "normal": "929419c8c4",
+  "slow": "ab32d526a3"
+ },
+ "core-048": {
+  "normal": "a2368e6065",
+  "slow": "cf256b4c1d"
+ },
+ "core-048-polite": {
+  "normal": "ddc440547f",
+  "slow": "7329171893"
+ },
+ "core-049": {
+  "normal": "5c80b488aa",
+  "slow": "2560044f64"
+ },
+ "core-049-polite": {
+  "normal": "eb4d10058b",
+  "slow": "c5ad78aad7"
+ },
+ "core-050": {
+  "normal": "36ce68b36f",
+  "slow": "97c5a02e96"
+ },
+ "core-050-polite": {
+  "normal": "af5e87a290",
+  "slow": "4179a38cae"
+ },
  "daily-001": {
   "normal": "dca505ce32",
   "slow": "efcc46b689"

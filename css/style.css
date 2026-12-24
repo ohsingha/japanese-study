@@ -84,3 +84,7 @@ button:disabled { opacity:.5; cursor:default; }
 .days button.done { border-color:var(--accent); color:var(--accent); font-weight:600; }
 #modes button { white-space:nowrap; padding-left:4px; padding-right:4px; }
 .today p { word-break:keep-all; }
+.start-test { margin:0 0 10px; border:2px solid var(--accent); color:var(--accent); font-weight:600; }
+.choices { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+.choices button { border-radius:12px; min-height:52px; text-align:left; word-break:keep-all; overflow-wrap:anywhere; }
+.score { text-align:center; font-size:1.3rem; font-weight:700; margin:4px 0 10px; }

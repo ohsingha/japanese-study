@@ -22,9 +22,10 @@ let mode = load("jp.mode", "list");                 // list | listen | words
 let inbox = load("jp.inbox", []);                   // 아직 정리하지 않은 단어
 let current = null;                                 // 듣기 연습 중인 문장
 let lastId = null;
-let view = "single";                                // 문장 화면: single | list | session | days | day
+let view = "single";                                // 문장 화면: single | list | session | days | day | test
 let session = null;                                 // 진행 중인 오늘의 학습
 let dayView = null;                                 // 보고 있는 일차
+let test = null;                                    // 진행 중인 일차 듣기 테스트
 let singleId = null;                                // 한 문장 화면에 보이는 문장
 let previousId = null;                              // 방금 본 문장 (바로 다시 뽑지 않습니다)
 let audioManifest = {};
@@ -233,6 +234,98 @@ function feedback(text, onNext) {
   return el("article", { className: "card quiz" }, el("p", { className: "hint" }, text), next);
 }
 
+/* ---------- 일차 듣기 테스트 ---------- */
+
+const meaningKey = (text) => text.replace(/[\s.,!?…~]/g, "");
+
+// 정답 1개 + 오답 3개. 같은 일차의 뜻을 먼저 쓰고, 모자라면 다른 문장에서 채웁니다
+function choicesFor(answer, day) {
+  const picked = [answer.ko];
+  const used = new Set([meaningKey(answer.ko)]);
+  for (const s of [...shuffle(day), ...shuffle(data.sentences)]) {
+    if (picked.length === 4) break;
+    if (used.has(meaningKey(s.ko))) continue;
+    used.add(meaningKey(s.ko));
+    picked.push(s.ko);
+  }
+  return shuffle(picked);
+}
+
+function testButton(i, label = "📝 테스트 시작") {
+  const b = navButton(label, () => startTest(i));
+  b.className = "big start-test";
+  return b;
+}
+
+function startTest(i) {
+  test = { i, queue: shuffle(days()[i]), index: 0, wrong: [] };
+  go("test");
+  askQuestion();
+}
+
+// 새 문제를 낼 때만 보기를 정하고 음성을 자동으로 틉니다
+function askQuestion() {
+  const s = test.queue[test.index];
+  if (s) Object.assign(test, { choices: choicesFor(s, days()[test.i]), picked: null });
+  render();
+  window.scrollTo(0, 0);
+  const first = s && $("list").querySelector(".play button");
+  if (first) play(s.id, "normal", first, true);
+}
+
+function answerQuestion(choice) {
+  const s = test.queue[test.index];
+  stop();
+  test.picked = choice;
+  studied();
+  // 틀린 문장만 복습에 등록합니다. 4지선다는 찍어서 맞힐 수 있어 맞힌 것은 기록을 바꾸지 않습니다
+  if (choice !== s.ko) {
+    test.wrong.push(s);
+    mark({ id: s.id }, true);
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderTest() {
+  const { i, queue, index, wrong, choices, picked } = test;
+  const s = queue[index];
+  const back = row(navButton(s ? "그만하기" : "일차로 돌아가기", () => openDay(i)), navButton("일차 목록", () => go("days")));
+  if (!s) {
+    const missed = wrong.map((w) => el("article", { className: "card" },
+      furigana(w.ja), el("p", { className: "pron" }, w.pron), el("p", {}, w.ko), playRow(w.id)));
+    return $("list").replaceChildren(
+      el("p", { className: "score" }, `${i + 1}일차 테스트 결과 ${queue.length - wrong.length}/${queue.length}`),
+      el("p", { className: "status" }, wrong.length ? "틀린 문장은 오늘 복습에 넣었어요." : "모두 맞혔어요! 🎉"),
+      ...missed, testButton(i, "📝 다시 테스트"), back);
+  }
+  const head = el("p", { className: "status" }, `${i + 1}일차 테스트 ${index + 1}/${queue.length}`);
+  if (picked === null) {
+    const replay = playRow(s.id);
+    replay.firstChild.textContent = "▶ 다시 듣기";
+    return $("list").replaceChildren(head,
+      el("article", { className: "card quiz" },
+        el("p", { className: "hint" }, "🎧 듣고 뜻을 골라 주세요"), replay),
+      el("div", { className: "choices" }, ...choices.map((text) => navButton(text, () => answerQuestion(text)))),
+      back);
+  }
+  const right = picked === s.ko;
+  const next = navButton(index + 1 < queue.length ? "다음 문제 ▶" : "결과 보기", () => {
+    test.index += 1;
+    askQuestion();
+  });
+  next.className = "big";
+  // 해석 가리기와 상관없이 정답은 바로 보여줍니다
+  const hide = settings.hideMeaning;
+  settings.hideMeaning = false;
+  const answer = card({ ...s, reply: undefined, polite: undefined, casual: undefined });
+  settings.hideMeaning = hide;
+  $("list").replaceChildren(head,
+    el("p", { className: "score" }, right ? "⭕ 정답" : "❌ 오답"),
+    ...(right ? [] : [el("p", { className: "status" }, `고른 답: ${picked}`)]),
+    next, answer, back);
+}
+
 /* ---------- 문장 ---------- */
 
 function go(next) {
@@ -312,8 +405,11 @@ function renderSession() {
   const quit = row(navButton("그만하기", () => openSingle()));
   const step = steps[index];
   if (!step) {
+    // 이번에 새 문장을 다 본 일차는 바로 테스트할 수 있습니다
+    const finished = days().flatMap((d, i) =>
+      dayDone(d) && steps.some((x) => !x.review && d.includes(x.s)) ? [testButton(i, `📝 ${i + 1}일차 테스트 시작`)] : []);
     return $("list").replaceChildren(el("p", { className: "empty" },
-      `오늘의 학습을 마쳤어요! 복습 ${reviews}문장 · 새 문장 ${fresh}개`), row(navButton("한 문장 보기", () => openSingle())));
+      `오늘의 학습을 마쳤어요! 복습 ${reviews}문장 · 새 문장 ${fresh}개`), ...finished, row(navButton("한 문장 보기", () => openSingle())));
   }
   const progress = step.review
     ? `복습 ${index + 1}/${reviews}`
@@ -380,13 +476,15 @@ function renderDay() {
       `${i + 1}일차${dayDone(order) ? " ✓ 완료" : ""} · ${shuffled ? "섞은 순서" : "순서대로"} ${index + 1}/${order.length}`),
     row(mix, navButton("일차 목록", () => go("days"))),
     bigCard(s),
-    row(prev, next));
+    row(prev, next),
+    ...(dayDone(days()[i]) ? [testButton(i)] : []));
 }
 
 function renderSentences() {
   if (view === "session") return renderSession();
   if (view === "days") return renderDays();
   if (view === "day") return renderDay();
+  if (view === "test") return renderTest();
   const pool = inCategory();
   const toDays = navButton("📅 일차", () => go("days"));
   if (view === "list") {

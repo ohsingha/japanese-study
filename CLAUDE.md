@@ -18,7 +18,7 @@
 
 ## 확장 계획
 
-1차 목표 300문장(지금 264, ①② 완료), 한 번에 40~50문장씩. 주제 순서:
+1차 목표 300문장(지금 308, ①②③ 완료), 한 번에 40~50문장씩. 주제 순서:
 ① 숫자·금액·시간 ② 친구 리액션·반말 질문 ③ 카페·이자카야 ④ 택배·인터폰 ⑤ 병원·약국
 
 ## "○○ 문장 N개 추가해줘" 요청 처리
@@ -41,6 +41,7 @@
 주제별 추가 항목:
 - `number`: 듣는 말은 `reply`, 내가 하는 말·서로 쓰는 말은 `casual` 또는 `polite` 짝. 숫자는 `{1,280円|せんにひゃくはちじゅうえん}`처럼 쓰고 헷갈리는 읽기는 `note`
 - `friend`: `ja`는 친구의 반말, `polite`와 내 대답 `reply`를 모두 넣는다. `reply`가 붙으므로 `by`는 `them` 또는 `both`
+- `cafe`: 점원 말(`them`)은 `casual`+`reply`, 내가 하는 말(`me`)은 `casual`, 친구끼리(`both`)는 `polite`+`reply`
 - `core`: 자주 쓰는 단어 하나가 든 짧은 문장(주로 반말). `key`에 `{"word","ko"}`(기본형), `polite`에 정중한 표현. 핵심 단어는 서로 겹치지 않게
 - `staff`: `ja`는 점원이 하는 말, `reply`에 내 대답, `note`에 어려운 높임말 설명
 - `guide`: 안내방송은 `note`, 길 안내 대답은 `casual`에 반말 `{"ja","pron","ko"}`
@@ -85,4 +86,4 @@ curl --noproxy '*' --retry 60 --retry-delay 2 --retry-all-errors http://127.0.0.
 
 ## 주제 id
 
-number(숫자·금액·시간), friend(친구 리액션·질문), core(핵심 단어), staff(점원 말), guide(안내방송·길 안내), convenience(편의점), casual(반말·줄임말), greeting(인사), restaurant(식당·카페), shopping(쇼핑), transport(길·교통), daily(일상 대화), request(부탁·되묻기)
+number(숫자·금액·시간), friend(친구 리액션·질문), cafe(카페·이자카야), core(핵심 단어), staff(점원 말), guide(안내방송·길 안내), convenience(편의점), casual(반말·줄임말), greeting(인사), restaurant(식당·카페), shopping(쇼핑), transport(길·교통), daily(일상 대화), request(부탁·되묻기)

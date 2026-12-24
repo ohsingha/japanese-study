@@ -12,7 +12,9 @@ function save(name, value) {
   catch { notice("이 브라우저에서는 설정과 즐겨찾기를 저장할 수 없어요."); }
 }
 
-const settings = { furigana: true, pron: true, hideMeaning: false, ...load("jp.settings", {}) };
+const settings = { furigana: true, pron: true, hideMeaning: false, voice: "nanami", ...load("jp.settings", {}) };
+const VOICES = { nanami: { name: "Nanami", folder: "audio" }, kenzaki: { name: "켄자키", folder: "audio/kenzaki" } };
+if (!VOICES[settings.voice]) settings.voice = "nanami";
 const favorites = new Set(load("jp.favorites", []));
 let category = load("jp.category", "all");
 let data = { categories: [], sentences: [] };
@@ -23,7 +25,7 @@ let inbox = load("jp.inbox", []);                   // 아직 정리하지 않�
 const heard = new Set(load("jp.heard", []));          // 듣기 연습에서 답한 문장 id
 let current = null;                                 // 듣기 연습 중인 문장
 let lastId = null;
-let audioManifest = {};
+const manifests = {};                               // 목소리 → 음성 목록
 const player = new Audio();
 let playingButton = null;
 
@@ -60,10 +62,13 @@ function stop() {
 async function play(id, speed, button, auto = false) {
   stop();
   notice("");
-  const version = audioManifest[id]?.[speed];
+  let voice = settings.voice;
+  if (!manifests[voice]?.[id]?.[speed]) voice = "nanami"; // 고른 목소리가 없으면 Nanami로
+  const version = manifests[voice]?.[id]?.[speed];
   if (!version) return notice("음성 파일이 아직 없어요.");
+  if (voice !== settings.voice) notice(`${VOICES[settings.voice].name} 음성이 아직 없어 Nanami로 들려드려요.`);
   const file = speed === "normal" ? id : `${id}-${speed}`;
-  player.src = `audio/${file}.mp3?v=${version}`;
+  player.src = `${VOICES[voice].folder}/${file}.mp3?v=${version}`;
   playingButton = button;
   button.classList.add("playing");
   try {
@@ -373,6 +378,7 @@ function applySettings() {
   for (const b of document.querySelectorAll("[data-setting]")) {
     b.setAttribute("aria-pressed", settings[b.dataset.setting]);
   }
+  $("voice").textContent = `🔊 ${VOICES[settings.voice].name}`;
 }
 
 for (const b of document.querySelectorAll("[data-setting]")) {
@@ -384,6 +390,14 @@ for (const b of document.querySelectorAll("[data-setting]")) {
     if (name === "hideMeaning") render(); // 듣기 연습에서는 이 버튼이 숨겨집니다
   });
 }
+
+$("voice").addEventListener("click", () => {
+  settings.voice = settings.voice === "nanami" ? "kenzaki" : "nanami";
+  save("jp.settings", settings);
+  stop();
+  notice("");
+  applySettings();
+});
 
 async function fetchJson(url) {
   const res = await fetch(url, { cache: "no-cache" });
@@ -398,7 +412,9 @@ async function init() {
   } catch {
     return notice("문장을 불러오지 못했어요. index.html을 직접 열지 말고 README의 실행 방법을 따라 주세요.");
   }
-  audioManifest = await fetchJson("audio/manifest.json").catch(() => ({}));
+  for (const [voice, { folder }] of Object.entries(VOICES)) {
+    manifests[voice] = await fetchJson(`${folder}/manifest.json`).catch(() => ({}));
+  }
   words = (await fetchJson("data/words.json").catch(() => ({ words: [] }))).words;
   // 정리가 끝난 단어는 대기 목록에서 뺍니다
   const done = new Set(words.flatMap((w) => [same(w.heard), same(plain(w.word))]));

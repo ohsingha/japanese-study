@@ -37,6 +37,24 @@
 - `convenience`: `ja`는 점원이 하는 말, `reply`에 내 대답 `{"ja","pron","ko"}`
 - `casual`: `ja`는 반말·줄임말, `polite`에 정중한 표현 `{"ja","pron","ko"}`, `note`에 짧은 설명
 
+## 목소리 두 가지
+
+- Nanami: edge-tts → `audio/`
+- 켄자키: VOICEVOX `剣崎雌雄` ノーマル → `audio/kenzaki/` (화면에 `VOICEVOX:剣崎雌雄` 크레딧 필수)
+
+`scripts/generate_audio.py`는 둘 다 만든다. 먼저 VOICEVOX 엔진을 켠다 (`ffmpeg` 필요):
+
+```bash
+docker info >/dev/null 2>&1 || (dockerd >/tmp/dockerd.log 2>&1 &); sleep 8
+docker run -d --rm --name vv -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-latest
+curl --noproxy '*' --retry 60 --retry-delay 2 --retry-all-errors http://127.0.0.1:50021/version
+```
+
+문장을 추가하면 `python3 scripts/generate_audio.py --check-reading`으로 켄자키의 한자 읽기를
+후리가나와 대조하고, 틀린 것은 그 항목에 `vv`(읽을 내용)를 적는다. `どういう`(ドウユウ)처럼
+정상 발음이 걸리는 경우는 그대로 둔다. 다 만든 뒤 `docker stop vv`.
+엔진을 켤 수 없으면 Nanami만 만들고 사용자에게 알린다.
+
 ## "단어장 정리해줘" 요청 처리
 
 사용자가 붙여 넣는 `- 단어` 줄은 들리는 대로 적은 것이다(한글 또는 히라가나). 틀렸을 수 있다.

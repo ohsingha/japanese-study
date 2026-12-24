@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <header>
@@ -23,10 +23,12 @@
       <button type="button" data-setting="furigana">후리가나</button>
       <button type="button" data-setting="pron">한글 발음</button>
       <button type="button" data-setting="hideMeaning">해석 가리기</button>
+      <button type="button" id="voice" aria-label="목소리 바꾸기">🔊 Nanami</button>
     </div>
   </header>
   <p id="notice" role="status" hidden></p>
   <main id="list"></main>
-  <script src="js/app.js?v=6"></script>
+  <footer>음성: Nanami (Microsoft Edge TTS) · 켄자키 = VOICEVOX:剣崎雌雄</footer>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

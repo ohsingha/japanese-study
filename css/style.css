@@ -16,7 +16,8 @@ button[aria-pressed="true"] { background:var(--accent); border-color:var(--accen
 #tabs button { flex:none; }
 #toggles { display:flex; gap:6px; }
 #toggles button { flex:1; font-size:.85rem; padding:4px; border-radius:10px; }
-main { padding-top:12px; padding-bottom:calc(32px + env(safe-area-inset-bottom)); }
+main { padding-top:12px; }
+footer { text-align:center; font-size:.75rem; color:var(--sub); padding:8px 14px calc(24px + env(safe-area-inset-bottom)); }
 .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
 .top { display:flex; gap:8px; align-items:flex-start; }
 .ja { flex:1; margin:0; font-size:1.4rem; line-height:2.1; font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif; overflow-wrap:anywhere; }

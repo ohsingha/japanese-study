@@ -234,7 +234,9 @@ function renderListen() {
     settings.hideMeaning = false;
     const answer = answerCard(item);
     settings.hideMeaning = hide;
-    $("list").replaceChildren(status, el("div", { className: "judge" }, ...answers), answer);
+    const left = listenScores[item.id] || 0; // 점수 = 앞으로 더 알아들어야 하는 횟수
+    const remaining = left ? [el("p", { className: "remaining" }, `다시 연습 문장 · ${left}번 더 알아들으면 목록에서 빠져요`)] : [];
+    $("list").replaceChildren(status, ...remaining, el("div", { className: "judge" }, ...answers), answer);
   });
 
   const first = controls.querySelector("button");

@@ -41,6 +41,7 @@ rt { font-size:.55em; color:var(--sub); }
 .hint { margin:0 0 10px; font-weight:600; }
 .status { margin:0 0 8px; font-size:.85rem; color:var(--sub); }
 .quiz { text-align:center; }
+.remaining { margin:0 0 8px; font-size:.9rem; color:var(--accent); }
 .big { display:block; width:100%; margin-top:10px; }
 .judge { display:flex; gap:8px; margin-bottom:12px; }
 .judge button { flex:1; min-height:52px; }

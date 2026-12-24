@@ -362,7 +362,8 @@ function renderTest() {
       furigana(w.ja), el("p", { className: "pron" }, w.pron), el("p", {}, w.ko), playRow(w.id)));
     return $("list").replaceChildren(
       el("p", { className: "score" }, `${i + 1}일차 테스트 결과 ${queue.length - wrong.length}/${queue.length}`),
-      el("p", { className: "status" }, wrong.length ? "틀린 문장은 오늘 복습에 넣었어요." : "모두 맞혔어요! 🎉"),
+      ...(wrong.length ? [] : [el("p", { className: "status" }, "모두 맞혔어요! 🎉")]),
+      el("p", { className: "status enrolled" }, "복습: 틀린 문장은 오늘, 맞힌 문장은 7일 뒤 (다시 연습 중이거나 더 뒤로 잡힌 문장은 그대로)"),
       ...missed, testButton(i, "📝 다시 테스트"), back);
   }
   const head = el("p", { className: "status" }, `${i + 1}일차 테스트 ${index + 1}/${queue.length}`);
@@ -503,15 +504,19 @@ function renderSession() {
     // 이번에 새 문장을 다 본 일차는 바로 테스트할 수 있습니다
     const finished = days().flatMap((d, i) =>
       dayDone(d) && steps.some((x) => !x.review && d.includes(x.s)) ? [testButton(i, `📝 ${i + 1}일차 테스트 시작`)] : []);
+    const tomorrow = steps.filter((x) => !x.review && review[x.s.id]?.due === dayString(1)).length;
     return $("list").replaceChildren(el("p", { className: "empty" },
-      `오늘의 학습을 마쳤어요! 복습 ${reviews}문장 · 새 문장 ${fresh}개`), ...finished, row(navButton("한 문장 보기", () => openSingle())));
+      `오늘의 학습을 마쳤어요! 복습 ${reviews}문장 · 새 문장 ${fresh}개`),
+      ...(tomorrow ? [el("p", { className: "status enrolled" }, `새 문장 ${tomorrow}개는 내일 복습에 들어가요.`)] : []), ...finished, row(navButton("한 문장 보기", () => openSingle())));
   }
   const progress = step.review
     ? `복습 ${index + 1}/${reviews}`
     : `${reviews ? "" : "복습 없음 · "}새 문장 ${index - reviews + 1}/${fresh}`;
   const head = el("p", { className: "status" }, progress);
   if (session.feedback) {
-    return $("list").replaceChildren(head, feedback(session.feedback, advance), shownAnswer(step.item), quit);
+    const answer = shownAnswer(step.item);
+    answer.classList.add("show-pron"); // 복습 정답은 한글 발음을 꺼 두었어도 보여 줍니다
+    return $("list").replaceChildren(head, feedback(session.feedback, advance), answer, quit);
   }
   if (!step.review) {
     visit(step.s, true);

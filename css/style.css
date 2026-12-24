@@ -89,3 +89,5 @@ button:disabled { opacity:.5; cursor:default; }
 .choices button { border-radius:12px; min-height:52px; text-align:left; word-break:keep-all; overflow-wrap:anywhere; }
 .score { text-align:center; font-size:1.3rem; font-weight:700; margin:4px 0 10px; }
 .hint { word-break:keep-all; }
+.no-pron .show-pron .pron { display:block; }
+.enrolled { text-align:center; word-break:keep-all; }

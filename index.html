@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <header>
@@ -17,6 +17,7 @@
       <button type="button" data-mode="list">문장</button>
       <button type="button" data-mode="listen">듣기 연습</button>
       <button type="button" data-mode="words">단어장</button>
+      <span id="streak" title="연속 학습일"></span>
     </div>
     <nav id="tabs" aria-label="주제"></nav>
     <div id="toggles">
@@ -31,7 +32,7 @@
   <footer>
     <button type="button" id="backup-open">학습 기록 백업</button>
     <section id="backup" hidden>
-      <p>즐겨찾기, 복습 기록, 단어장 대기 목록, 화면 설정을 옮기거나 보관해요.</p>
+      <p>즐겨찾기, 복습 기록, 일차 진행, 연속 학습일, 단어장 대기 목록, 화면 설정을 옮기거나 보관해요.</p>
       <div class="row"><button type="button" id="backup-save">파일로 저장</button><button type="button" id="backup-copy">내용 복사</button></div>
       <label class="file">백업 파일 불러오기 <input type="file" id="backup-file" accept=".json,application/json"></label>
       <textarea id="backup-text" rows="4" aria-label="백업 내용" placeholder="복사해 둔 백업 내용을 여기에 붙여 넣기"></textarea>
@@ -39,6 +40,6 @@
     </section>
     <p>음성: <span class="nowrap">VOICEVOX:剣崎雌雄</span></p>
   </footer>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>

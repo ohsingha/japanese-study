@@ -22,7 +22,9 @@ let mode = load("jp.mode", "list");                 // list | listen | words
 let inbox = load("jp.inbox", []);                   // 아직 정리하지 않은 단어
 let current = null;                                 // 듣기 연습 중인 문장
 let lastId = null;
-let showAll = false;                                // 문장 화면: false 한 문장, true 전체 목록
+let view = "single";                                // 문장 화면: single | list | session | days | day
+let session = null;                                 // 진행 중인 오늘의 학습
+let dayView = null;                                 // 보고 있는 일차
 let singleId = null;                                // 한 문장 화면에 보이는 문장
 let previousId = null;                              // 방금 본 문장 (바로 다시 뽑지 않습니다)
 let audioManifest = {};
@@ -137,7 +139,7 @@ function favButton(id) {
     save("jp.favorites", [...favorites]);
     showFav();
     // 한 문장 화면에서는 ☆을 풀어도 보던 문장을 그대로 둡니다
-    if (mode === "list" && showAll && category === "favorites") render();
+    if (mode === "list" && view === "list" && category === "favorites") render();
   });
   return fav;
 }
@@ -166,21 +168,99 @@ function emptyText() {
     category === "favorites" ? "☆을 눌러 즐겨찾기에 담아 보세요." : "문장이 없어요.");
 }
 
+/* ---------- 일차·연속 학습 ---------- */
+
+const PER_DAY = 10;
+const seen = new Set(load("jp.seen", []));          // 오늘의 학습·일차 보기에서 본 문장
+let streak = load("jp.streak", { last: "", count: 0 });
+
+// 데이터 파일 순서대로 10문장씩. 새 문장은 뒤에 붙으므로 앞 일차는 바뀌지 않습니다
+const days = () => Array.from({ length: Math.ceil(data.sentences.length / PER_DAY) },
+  (_, i) => data.sentences.slice(i * PER_DAY, (i + 1) * PER_DAY));
+const dayDone = (list) => list.every((s) => seen.has(s.id));
+
+function dayPosition(s) {
+  const i = data.sentences.indexOf(s);
+  const day = Math.floor(i / PER_DAY);
+  return `${day + 1}일차 · ${(i % PER_DAY) + 1}/${days()[day].length}`;
+}
+
+// 어제나 오늘 공부했으면 이어지는 중입니다 (오늘 아직 안 봤어도 어제까지의 숫자를 보여 줍니다)
+const streakCount = () => (streak.last === dayString() || streak.last === dayString(-1) ? streak.count : 0);
+
+function showStreak() {
+  $("streak").textContent = `🔥 ${streakCount()}일`;
+}
+
+function studied() {
+  if (streak.last !== dayString()) {
+    streak = { last: dayString(), count: streak.last === dayString(-1) ? streak.count + 1 : 1 };
+    save("jp.streak", streak);
+  }
+  showStreak();
+}
+
+// 문장을 화면에 보여 줄 때마다 부릅니다. track: 일차 완료에 반영할지
+function visit(s, track = false) {
+  studied();
+  if (track && !seen.has(s.id)) {
+    seen.add(s.id);
+    save("jp.seen", [...seen]);
+  }
+}
+
+// 듣기 연습 기록에서 오늘까지 복습할 문항
+const dueItems = (s) => quizItems([s]).filter(isDue);
+const dueSentences = () => data.sentences.filter((s) => dueItems(s).length);
+// 아직 완료하지 않은 가장 이른 일차에서 안 본 문장
+const newSentences = () => (days().find((d) => !dayDone(d)) ?? []).filter((s) => !seen.has(s.id));
+
+// 판정 뒤에 언제 다시 나오는지 (저장된 복습 날짜 그대로)
+function nextText(items) {
+  const left = Math.min(...items.map((x) => Math.round((Date.parse(review[x.id].due) - Date.parse(dayString())) / 86400000)));
+  return left <= 0 ? "오늘 다시 나와요" : left === 1 ? "내일 다시 나와요" : `${left}일 뒤 다시 나와요`;
+}
+
+function judgeRow(onJudge) {
+  return el("div", { className: "judge" }, ...[["⭕ 알아들었어", false], ["❌ 몰랐어", true]].map(([label, wrong]) =>
+    navButton(label, () => onJudge(wrong))));
+}
+
+// 판정 뒤 다음으로 넘어가기 전에 보여 주는 화면
+function feedback(text, onNext) {
+  const next = navButton("다음 ▶", onNext);
+  next.className = "big";
+  return el("article", { className: "card quiz" }, el("p", { className: "hint" }, text), next);
+}
+
 /* ---------- 문장 ---------- */
+
+function go(next) {
+  view = next;
+  render();
+  window.scrollTo(0, 0);
+}
 
 // 한 문장 화면을 엽니다. id가 없으면 지금 주제에서 무작위로 뽑습니다
 function openSingle(id = null) {
-  showAll = false;
   previousId = singleId ?? previousId;
   singleId = id;
-  render();
-  window.scrollTo(0, 0);
+  go("single");
 }
 
 function navButton(label, action) {
   const b = el("button", { type: "button" }, label);
   b.addEventListener("click", () => { notice(""); action(); });
   return b;
+}
+
+const row = (...buttons) => el("div", { className: "row" }, ...buttons);
+
+function bigCard(s) {
+  const node = card(s);
+  node.classList.add("single");
+  node.prepend(el("p", { className: "position" }, dayPosition(s)));
+  return node;
 }
 
 function listCard(s) {
@@ -198,11 +278,120 @@ function listCard(s) {
   return node;
 }
 
+function todayCard() {
+  const due = dueSentences().length;
+  const fresh = newSentences().length;
+  const start = navButton("시작", startSession);
+  start.disabled = !due && !fresh;
+  return el("section", { className: "today" },
+    el("div", {},
+      el("strong", {}, "오늘의 학습"),
+      el("p", {}, `오늘 복습 ${due}문장 · ${fresh ? `새 문장 ${fresh}개` : "모든 일차 완료"}`)),
+    start);
+}
+
+function startSession() {
+  const steps = [
+    ...dueSentences().map((s) => ({ s, review: true })),
+    ...newSentences().map((s) => ({ s, review: false })),
+  ];
+  const reviews = steps.filter((x) => x.review).length;
+  session = { steps, index: 0, reviews, fresh: steps.length - reviews, feedback: "" };
+  go("session");
+}
+
+function advance() {
+  session.index += 1;
+  session.feedback = "";
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderSession() {
+  const { steps, index, reviews, fresh } = session;
+  const quit = row(navButton("그만하기", () => openSingle()));
+  const step = steps[index];
+  if (!step) {
+    return $("list").replaceChildren(el("p", { className: "empty" },
+      `오늘의 학습을 마쳤어요! 복습 ${reviews}문장 · 새 문장 ${fresh}개`), row(navButton("한 문장 보기", () => openSingle())));
+  }
+  const progress = step.review
+    ? `복습 ${index + 1}/${reviews}`
+    : `${reviews ? "" : "복습 없음 · "}새 문장 ${index - reviews + 1}/${fresh}`;
+  const head = el("p", { className: "status" }, progress);
+  if (session.feedback) return $("list").replaceChildren(head, feedback(session.feedback, advance), quit);
+
+  visit(step.s, true);
+  const actions = step.review
+    ? judgeRow((wrong) => {
+      const items = dueItems(step.s);
+      for (const x of items) mark(x, wrong);
+      session.feedback = items.length ? nextText(items) : "이미 반영했어요";
+      render();
+      window.scrollTo(0, 0);
+    })
+    : row(navButton("다음 ▶", advance));
+  $("list").replaceChildren(head, bigCard(step.s), actions, quit);
+}
+
+function renderDays() {
+  const buttons = days().map((list, i) => {
+    const done = dayDone(list);
+    const count = list.filter((s) => seen.has(s.id)).length;
+    const b = navButton(`${i + 1}일차 ${done ? "✓" : `${count}/${list.length}`}`, () => openDay(i));
+    b.classList.toggle("done", done);
+    return b;
+  });
+  $("list").replaceChildren(row(navButton("한 문장 보기", () => openSingle(singleId))),
+    el("div", { className: "days" }, ...buttons));
+}
+
+function openDay(i) {
+  const order = days()[i];
+  const first = order.findIndex((s) => !seen.has(s.id));
+  dayView = { i, order, index: Math.max(first, 0), shuffled: false };
+  go("day");
+}
+
+function shuffle(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function renderDay() {
+  const { i, order, index, shuffled } = dayView;
+  const s = order[index];
+  visit(s, true);
+  const move = (step) => () => { dayView.index += step; render(); window.scrollTo(0, 0); };
+  const prev = navButton("◀ 이전", move(-1));
+  const next = navButton("다음 ▶", move(1));
+  prev.disabled = index === 0;
+  next.disabled = index === order.length - 1;
+  const mix = navButton("🔀 이 일차 섞기", () => {
+    Object.assign(dayView, { order: shuffle(order), index: 0, shuffled: true });
+    render();
+  });
+  $("list").replaceChildren(
+    el("p", { className: "status" },
+      `${i + 1}일차${dayDone(order) ? " ✓ 완료" : ""} · ${shuffled ? "섞은 순서" : "순서대로"} ${index + 1}/${order.length}`),
+    row(mix, navButton("일차 목록", () => go("days"))),
+    bigCard(s),
+    row(prev, next));
+}
+
 function renderSentences() {
+  if (view === "session") return renderSession();
+  if (view === "days") return renderDays();
+  if (view === "day") return renderDay();
   const pool = inCategory();
-  if (showAll) {
-    const back = el("div", { className: "row" }, navButton("한 문장 보기", () => openSingle(singleId)));
-    return $("list").replaceChildren(back, ...(pool.length ? pool.map(listCard) : [emptyText()]));
+  const toDays = navButton("📅 일차", () => go("days"));
+  if (view === "list") {
+    return $("list").replaceChildren(todayCard(), row(navButton("한 문장 보기", () => openSingle(singleId)), toDays),
+      ...(pool.length ? pool.map(listCard) : [emptyText()]));
   }
   let sentence = data.sentences.find((s) => s.id === singleId);
   if (!sentence) {
@@ -210,14 +399,13 @@ function renderSentences() {
     sentence = random(others.length ? others : pool);
     singleId = sentence?.id ?? null;
   }
-  if (!sentence) return $("list").replaceChildren(emptyText());
+  if (!sentence) return $("list").replaceChildren(todayCard(), row(toDays), emptyText());
+  visit(sentence);
   const next = navButton("🎲 다음 랜덤", () => openSingle());
   next.disabled = !pool.some((s) => s.id !== sentence.id);
-  const single = card(sentence);
-  single.classList.add("single");
-  $("list").replaceChildren(
-    el("div", { className: "row" }, next, navButton("📋 목록 보기", () => { showAll = true; render(); window.scrollTo(0, 0); })),
-    single);
+  $("list").replaceChildren(todayCard(),
+    row(next, navButton("📋 목록 보기", () => go("list")), toDays),
+    bigCard(sentence));
 }
 
 /* ---------- 듣기 연습 ---------- */
@@ -349,15 +537,12 @@ function renderListen() {
 
   reveal.addEventListener("click", () => {
     stop();
-    const answers = [["⭕ 알아들었어", false], ["❌ 몰랐어", true]].map(([label, wrong]) => {
-      const b = el("button", { type: "button" }, label);
-      b.addEventListener("click", () => {
-        mark(item, wrong);
-        notice("");
-        renderListen();
-        window.scrollTo(0, 0);
-      });
-      return b;
+    const answers = judgeRow((wrong) => {
+      mark(item, wrong);
+      studied();
+      stop();
+      $("list").replaceChildren(feedback(nextText([item]), () => { renderListen(); window.scrollTo(0, 0); }));
+      window.scrollTo(0, 0);
     });
     // 해석 가리기와 상관없이 정답은 바로 보여줍니다
     const hide = settings.hideMeaning;
@@ -368,7 +553,7 @@ function renderListen() {
     const remaining = !state?.weak ? [] : [el("p", { className: "remaining" }, state.due > dayString()
       ? `다시 연습 문장 · 오늘은 맞혔어요. 내일부터 다시 맞히면 줄어요 (남은 ${state.weak}번)`
       : `다시 연습 문장 · ${state.weak}번 더 알아들으면 목록에서 빠져요 (하루 한 번씩)`)];
-    $("list").replaceChildren(status, ...remaining, el("div", { className: "judge" }, ...answers), answer);
+    $("list").replaceChildren(status, ...remaining, answers, answer);
   });
 
   const first = controls.querySelector("button");
@@ -468,6 +653,7 @@ function renderTabs() {
       notice("");
       if (mode === "list") return openSingle(); // 주제를 고르면 그 안에서 새 문장
       singleId = null;
+      view = "single";
       render();
       window.scrollTo(0, 0);
     });
@@ -487,6 +673,7 @@ function render() {
   document.querySelector('[data-setting="hideMeaning"]').hidden = mode === "listen";
   document.querySelector('[data-setting="weakOnly"]').hidden = mode !== "listen";
   practiceAhead = false;
+  showStreak();
   renderTabs();
   if (mode === "words") return renderWords();
   if (mode === "listen") return renderListen();
@@ -533,16 +720,23 @@ const BACKUP = {
   "jp.inbox": isList,
   "jp.settings": isObject,
 };
+// 나중에 생긴 항목. 예전 백업에는 없을 수 있고, 그때는 지금 기록을 그대로 둡니다
+const BACKUP_LATER = {
+  "jp.seen": isList,
+  "jp.streak": (v) => isObject(v) && typeof v.last === "string" && Number.isInteger(v.count),
+};
 
 function backupText() {
-  const saved = { "jp.favorites": [...favorites], "jp.review": review, "jp.inbox": inbox, "jp.settings": settings };
+  const saved = { "jp.favorites": [...favorites], "jp.review": review, "jp.inbox": inbox, "jp.settings": settings,
+    "jp.seen": [...seen], "jp.streak": streak };
   return JSON.stringify({ app: "japanese-study", version: 1, date: dayString(), data: saved });
 }
 
 function restore(text) {
   let backup;
   try { backup = JSON.parse(text); } catch { return notice("백업 내용을 읽을 수 없어요. 전체를 붙여 넣었는지 확인해 주세요."); }
-  const entries = Object.entries(BACKUP);
+  const later = Object.entries(BACKUP_LATER).filter(([name]) => backup?.data?.[name] !== undefined);
+  const entries = [...Object.entries(BACKUP), ...later];
   if (backup?.app !== "japanese-study" || !entries.every(([name, ok]) => ok(backup.data?.[name]))) {
     return notice("이 앱의 백업이 아니거나 내용이 깨졌어요.");
   }

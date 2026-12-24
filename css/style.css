@@ -8,7 +8,7 @@ body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,
 header, main { max-width:640px; margin:0 auto; padding:0 14px; }
 header { position:sticky; top:0; z-index:1; background:var(--bg); padding-top:calc(10px + env(safe-area-inset-top)); padding-bottom:10px; border-bottom:1px solid var(--line); }
 h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-#modes { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+#modes { display:grid; grid-template-columns:repeat(3,1fr) auto; gap:6px; margin-bottom:8px; }
 #modes button { font-weight:600; }
 button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:999px; min-height:40px; padding:6px 14px; cursor:pointer; }
 button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on); }
@@ -72,3 +72,15 @@ button:disabled { opacity:.5; cursor:default; }
 .single > .top .ja { font-size:1.8rem; line-height:1.9; }
 .single > .pron { font-size:1.1rem; }
 .single > .ko { font-size:1.2rem; }
+#streak { align-self:center; font-size:.85rem; font-weight:600; white-space:nowrap; }
+#list > .row button { white-space:nowrap; padding-left:6px; padding-right:6px; font-size:.9rem; }
+.today { display:flex; align-items:center; gap:10px; background:var(--card); border:2px solid var(--accent); border-radius:14px; padding:10px 14px; margin-bottom:10px; }
+.today div { flex:1; min-width:0; }
+.today p { margin:0; font-size:.9rem; color:var(--sub); }
+.today button { flex:none; background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:600; }
+.position { margin:0 0 6px; font-size:.85rem; color:var(--sub); }
+.days { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.days button { border-radius:10px; padding:6px 2px; font-size:.9rem; }
+.days button.done { border-color:var(--accent); color:var(--accent); font-weight:600; }
+#modes button { white-space:nowrap; padding-left:4px; padding-right:4px; }
+.today p { word-break:keep-all; }

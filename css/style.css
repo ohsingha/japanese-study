@@ -37,7 +37,7 @@ rt { font-size:.55em; color:var(--sub); }
 #notice { margin:8px 0 0; font-size:.9rem; color:var(--accent); }
 .empty { text-align:center; color:var(--sub); margin-top:40px; }
 .extra { margin-top:14px; padding-top:10px; border-top:1px dashed var(--line); }
-.extra .ja { font-size:1.15rem; }
+.extra .ja { font-size:1.15rem; margin-top:8px; }
 .label, .usage { display:inline-block; font-size:.8rem; border:1px solid var(--accent); color:var(--accent); border-radius:999px; padding:0 10px; }
 .usage { margin:10px 0 0; }
 .note, .reading { margin:6px 0 0; font-size:.9rem; color:var(--sub); }

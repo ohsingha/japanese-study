@@ -258,7 +258,9 @@ function answerCard({ id, sentence, part, kind, by }) {
 function statusLine(pool) {
   const count = (test) => pool.filter(test).length;
   return el("p", { className: "status" },
-    `문장 ${pool.length}개 · 오늘 복습 ${count(isDue)} · 새 문장 ${count(isNew)} · 다시 연습 ${count(isWeak)}`);
+    settings.weakOnly
+      ? `다시 연습 ${count(isWeak)}개 (전체 ${pool.length}개)`
+      : `연습 문항 ${pool.length}개 · 오늘 복습 ${count(isDue)} · 새 문항 ${count(isNew)} · 다시 연습 ${count(isWeak)}`);
 }
 
 function renderListen() {

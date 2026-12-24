@@ -163,8 +163,18 @@ function emptyText() {
 // 몰랐던 문장(최대 13배)과 아직 안 들은 문장(4배)이 더 자주 뽑힙니다
 const weight = (s) => listenScores[s.id] ? 1 + 3 * listenScores[s.id] : heard.has(s.id) ? 1 : 4;
 
+// 정중한 표현·반말은 각각 따로 나오는 문제입니다. ("내 대답"은 듣게 될 말이 아니라서 뺍니다)
+function quizItems(sentences) {
+  return sentences.flatMap((s) => [
+    { id: s.id, sentence: s, part: s },
+    ...["polite", "casual"].filter((kind) => s[kind]).map((kind) => ({ id: `${s.id}-${kind}`, sentence: s, part: s[kind] })),
+  ]);
+}
+
+// avoid: 방금 나온 문장. 짝이 되는 표현이 바로 이어지면 답이 보이므로 함께 피합니다
 function pick(pool, avoid) {
-  const choices = pool.length > 1 ? pool.filter((s) => s.id !== avoid) : pool;
+  const others = pool.filter((x) => x.sentence.id !== avoid);
+  const choices = others.length ? others : pool;
   let r = Math.random() * choices.reduce((sum, s) => sum + weight(s), 0);
   return choices.find((s) => (r -= weight(s)) < 0) ?? choices.at(-1) ?? null;
 }
@@ -179,15 +189,28 @@ function mark(s, wrong) {
   save("jp.heard", [...heard]);
 }
 
+// 듣기 연습의 정답 카드: 들려준 문장 하나만 보여줍니다
+function answerCard({ id, sentence, part }) {
+  if (part !== sentence) {
+    return el("article", { className: "card" },
+      el("div", { className: "top" }, furigana(part.ja), favButton(sentence.id)),
+      el("p", { className: "pron" }, part.pron),
+      meaning(part.ko),
+      playRow(id));
+  }
+  const { reply, polite, casual, ...alone } = sentence;
+  return card(alone);
+}
+
 function renderListen() {
-  const pool = inCategory();
+  const pool = quizItems(inCategory());
   current = pick(pool, lastId);
   if (!current) return $("list").replaceChildren(emptyText());
-  const s = current;
-  lastId = s.id;
+  const item = current;
+  lastId = item.sentence.id;
 
   const reveal = el("button", { type: "button", className: "big" }, "정답 보기");
-  const controls = playRow(s.id);
+  const controls = playRow(item.id);
   const question = el("article", { className: "card quiz" },
     el("p", { className: "hint" }, "🎧 듣고 뜻을 떠올려 보세요"), controls, reveal);
   const weak = pool.filter((x) => listenScores[x.id]).length;
@@ -199,7 +222,7 @@ function renderListen() {
     const answers = [["⭕ 알아들었어", false], ["❌ 몰랐어", true]].map(([label, wrong]) => {
       const b = el("button", { type: "button" }, label);
       b.addEventListener("click", () => {
-        mark(s, wrong);
+        mark(item, wrong);
         notice("");
         renderListen();
         window.scrollTo(0, 0);
@@ -209,13 +232,13 @@ function renderListen() {
     // 해석 가리기와 상관없이 정답은 바로 보여줍니다
     const hide = settings.hideMeaning;
     settings.hideMeaning = false;
-    const answer = card(s);
+    const answer = answerCard(item);
     settings.hideMeaning = hide;
     $("list").replaceChildren(status, el("div", { className: "judge" }, ...answers), answer);
   });
 
   const first = controls.querySelector("button");
-  play(s.id, "normal", first, true);
+  play(item.id, "normal", first, true);
 }
 
 /* ---------- 단어장 ---------- */

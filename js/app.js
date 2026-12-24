@@ -22,6 +22,9 @@ let mode = load("jp.mode", "list");                 // list | listen | words
 let inbox = load("jp.inbox", []);                   // 아직 정리하지 않은 단어
 let current = null;                                 // 듣기 연습 중인 문장
 let lastId = null;
+let showAll = false;                                // 문장 화면: false 한 문장, true 전체 목록
+let singleId = null;                                // 한 문장 화면에 보이는 문장
+let previousId = null;                              // 방금 본 문장 (바로 다시 뽑지 않습니다)
 let audioManifest = {};
 const player = new Audio();
 let playingButton = null;
@@ -133,7 +136,8 @@ function favButton(id) {
     favorites.has(id) ? favorites.delete(id) : favorites.add(id);
     save("jp.favorites", [...favorites]);
     showFav();
-    if (mode === "list" && category === "favorites") render();
+    // 한 문장 화면에서는 ☆을 풀어도 보던 문장을 그대로 둡니다
+    if (mode === "list" && showAll && category === "favorites") render();
   });
   return fav;
 }
@@ -160,6 +164,60 @@ function inCategory() {
 function emptyText() {
   return el("p", { className: "empty" },
     category === "favorites" ? "☆을 눌러 즐겨찾기에 담아 보세요." : "문장이 없어요.");
+}
+
+/* ---------- 문장 ---------- */
+
+// 한 문장 화면을 엽니다. id가 없으면 지금 주제에서 무작위로 뽑습니다
+function openSingle(id = null) {
+  showAll = false;
+  previousId = singleId ?? previousId;
+  singleId = id;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function navButton(label, action) {
+  const b = el("button", { type: "button" }, label);
+  b.addEventListener("click", () => { notice(""); action(); });
+  return b;
+}
+
+function listCard(s) {
+  const node = card(s);
+  node.classList.add("pick");
+  node.tabIndex = 0;
+  node.addEventListener("click", (event) => {
+    // 재생·즐겨찾기·가린 해석을 누른 것은 문장 열기가 아닙니다
+    if (event.target.closest(settings.hideMeaning ? "button, .play" : "button:not(.ko), .play")) return;
+    openSingle(s.id);
+  });
+  node.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target === node) openSingle(s.id);
+  });
+  return node;
+}
+
+function renderSentences() {
+  const pool = inCategory();
+  if (showAll) {
+    const back = el("div", { className: "row" }, navButton("한 문장 보기", () => openSingle(singleId)));
+    return $("list").replaceChildren(back, ...(pool.length ? pool.map(listCard) : [emptyText()]));
+  }
+  let sentence = data.sentences.find((s) => s.id === singleId);
+  if (!sentence) {
+    const others = pool.filter((s) => s.id !== previousId);
+    sentence = random(others.length ? others : pool);
+    singleId = sentence?.id ?? null;
+  }
+  if (!sentence) return $("list").replaceChildren(emptyText());
+  const next = navButton("🎲 다음 랜덤", () => openSingle());
+  next.disabled = !pool.some((s) => s.id !== sentence.id);
+  const single = card(sentence);
+  single.classList.add("single");
+  $("list").replaceChildren(
+    el("div", { className: "row" }, next, navButton("📋 목록 보기", () => { showAll = true; render(); window.scrollTo(0, 0); })),
+    single);
 }
 
 /* ---------- 듣기 연습 ---------- */
@@ -408,6 +466,8 @@ function renderTabs() {
       category = t.id;
       save("jp.category", category);
       notice("");
+      if (mode === "list") return openSingle(); // 주제를 고르면 그 안에서 새 문장
+      singleId = null;
       render();
       window.scrollTo(0, 0);
     });
@@ -430,8 +490,7 @@ function render() {
   renderTabs();
   if (mode === "words") return renderWords();
   if (mode === "listen") return renderListen();
-  const shown = inCategory();
-  $("list").replaceChildren(...(shown.length ? shown.map(card) : [emptyText()]));
+  renderSentences();
 }
 
 for (const b of document.querySelectorAll("[data-mode]")) {

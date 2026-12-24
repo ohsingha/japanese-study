@@ -65,3 +65,10 @@ footer button { font-size:.85rem; }
 .file input { display:block; width:100%; margin-top:4px; }
 #tabs { scroll-padding:0 24px; -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent); mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent); }
 #tabs::after { content:""; flex:0 0 16px; }
+#list > .row { margin:0 0 10px; }
+button:disabled { opacity:.5; cursor:default; }
+.pick { cursor:pointer; }
+.single { padding:20px 16px; }
+.single > .top .ja { font-size:1.8rem; line-height:1.9; }
+.single > .pron { font-size:1.1rem; }
+.single > .ko { font-size:1.2rem; }

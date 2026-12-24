@@ -8,11 +8,16 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
   <header>
     <h1>일본어 회화</h1>
+    <div id="modes">
+      <button type="button" data-mode="list">문장</button>
+      <button type="button" data-mode="listen">듣기 연습</button>
+      <button type="button" data-mode="words">단어장</button>
+    </div>
     <nav id="tabs" aria-label="주제"></nav>
     <div id="toggles">
       <button type="button" data-setting="furigana">후리가나</button>
@@ -22,6 +27,6 @@
   </header>
   <p id="notice" role="status" hidden></p>
   <main id="list"></main>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>

@@ -16,6 +16,12 @@ const settings = { furigana: true, pron: true, hideMeaning: false, ...load("jp.s
 const favorites = new Set(load("jp.favorites", []));
 let category = load("jp.category", "all");
 let data = { categories: [], sentences: [] };
+let words = [];
+let mode = load("jp.mode", "list");                 // list | listen | words
+const listenScores = load("jp.listen", {});         // 문장 id → 틀린 정도 (0~4)
+let inbox = load("jp.inbox", []);                   // 아직 정리하지 않은 단어
+let current = null;                                 // 듣기 연습 중인 문장
+let lastId = null;
 let audioManifest = {};
 const player = new Audio();
 let playingButton = null;
@@ -42,17 +48,19 @@ function furigana(text) {
   return p;
 }
 
+const plain = (text) => text.replace(RUBY, "$1");
+
 function stop() {
   player.pause();
   playingButton?.classList.remove("playing");
   playingButton = null;
 }
 
-async function play(id, speed, button) {
+async function play(id, speed, button, auto = false) {
   stop();
   notice("");
   const version = audioManifest[id]?.[speed];
-  if (!version) return notice("이 문장의 음성 파일이 아직 없어요.");
+  if (!version) return notice("음성 파일이 아직 없어요.");
   const file = speed === "normal" ? id : `${id}-${speed}`;
   player.src = `audio/${file}.mp3?v=${version}`;
   playingButton = button;
@@ -62,6 +70,7 @@ async function play(id, speed, button) {
   } catch (e) {
     if (e.name === "AbortError") return; // 다른 버튼을 눌러 바뀐 경우
     stop();
+    if (auto && e.name === "NotAllowedError") return; // 누르기 전 자동 재생은 브라우저가 막습니다
     notice("음성을 재생하지 못했어요. 인터넷 연결을 확인해 주세요.");
   }
 }
@@ -80,37 +89,203 @@ function meaning(text) {
   return button;
 }
 
-function card(s) {
+function playRow(audioId) {
+  return el("div", { className: "play" }, ...[["normal", "▶ 보통"], ["slow", "🐢 천천히"]].map(([speed, label]) => {
+    const b = el("button", { type: "button" }, label);
+    b.dataset.speed = speed;
+    b.addEventListener("click", () => play(audioId, speed, b));
+    return b;
+  }));
+}
+
+// 내 대답, 정중한 표현, 예문처럼 카드 안에 덧붙는 문장
+function extra(label, part, audioId) {
+  return el("section", { className: "extra" },
+    el("span", { className: "label" }, label),
+    furigana(part.ja),
+    el("p", { className: "pron" }, part.pron),
+    ...(part.ko ? [meaning(part.ko)] : []),
+    playRow(audioId));
+}
+
+function favButton(id) {
   const fav = el("button", { type: "button", className: "fav" });
   const showFav = () => {
-    const on = favorites.has(s.id);
+    const on = favorites.has(id);
     fav.textContent = on ? "★" : "☆";
     fav.setAttribute("aria-pressed", on);
     fav.setAttribute("aria-label", on ? "즐겨찾기 해제" : "즐겨찾기 추가");
   };
   showFav();
   fav.addEventListener("click", () => {
-    favorites.has(s.id) ? favorites.delete(s.id) : favorites.add(s.id);
+    favorites.has(id) ? favorites.delete(id) : favorites.add(id);
     save("jp.favorites", [...favorites]);
     showFav();
-    if (category === "favorites") render();
+    if (mode === "list" && category === "favorites") render();
   });
-
-  const playButtons = [["normal", "▶ 보통"], ["slow", "🐢 천천히"]].map(([speed, label]) => {
-    const b = el("button", { type: "button" }, label);
-    b.addEventListener("click", () => play(s.id, speed, b));
-    return b;
-  });
-
-  return el("article", { className: "card" },
-    el("div", { className: "top" }, furigana(s.ja), fav),
-    el("p", { className: "pron" }, s.pron),
-    meaning(s.ko),
-    el("div", { className: "play" }, ...playButtons));
+  return fav;
 }
 
-function render() {
-  stop();
+function card(s) {
+  return el("article", { className: "card" },
+    el("div", { className: "top" }, furigana(s.ja), favButton(s.id)),
+    el("p", { className: "pron" }, s.pron),
+    meaning(s.ko),
+    playRow(s.id),
+    ...(s.reply ? [extra("내 대답", s.reply, `${s.id}-reply`)] : []),
+    ...(s.polite ? [extra("정중하게", s.polite, `${s.id}-polite`)] : []),
+    ...(s.note ? [el("p", { className: "note" }, s.note)] : []));
+}
+
+function inCategory() {
+  return data.sentences.filter((s) =>
+    category === "all" ? true : category === "favorites" ? favorites.has(s.id) : s.category === category);
+}
+
+function emptyText() {
+  return el("p", { className: "empty" },
+    category === "favorites" ? "☆을 눌러 즐겨찾기에 담아 보세요." : "문장이 없어요.");
+}
+
+/* ---------- 듣기 연습 ---------- */
+
+// 틀린 문장일수록 뽑힐 확률이 높습니다 (보통의 1배 → 최대 13배)
+const weight = (s) => 1 + 3 * (listenScores[s.id] || 0);
+
+function pick(pool, avoid) {
+  const choices = pool.length > 1 ? pool.filter((s) => s.id !== avoid) : pool;
+  let r = Math.random() * choices.reduce((sum, s) => sum + weight(s), 0);
+  return choices.find((s) => (r -= weight(s)) < 0) ?? choices.at(-1) ?? null;
+}
+
+function mark(s, wrong) {
+  const score = listenScores[s.id] || 0;
+  const next = wrong ? Math.min(score + 2, 4) : Math.max(score - 1, 0);
+  if (next) listenScores[s.id] = next;
+  else delete listenScores[s.id];
+  save("jp.listen", listenScores);
+}
+
+function renderListen() {
+  const pool = inCategory();
+  current = pick(pool, lastId);
+  if (!current) return $("list").replaceChildren(emptyText());
+  const s = current;
+  lastId = s.id;
+
+  const reveal = el("button", { type: "button", className: "big" }, "정답 보기");
+  const controls = playRow(s.id);
+  const question = el("article", { className: "card quiz" },
+    el("p", { className: "hint" }, "🎧 듣고 뜻을 떠올려 보세요"), controls, reveal);
+  const weak = pool.filter((x) => listenScores[x.id]).length;
+  const status = el("p", { className: "status" }, `문장 ${pool.length}개 · 다시 연습할 문장 ${weak}개`);
+  $("list").replaceChildren(status, question);
+
+  reveal.addEventListener("click", () => {
+    stop();
+    const answers = [["⭕ 맞았어", false], ["❌ 틀렸어", true]].map(([label, wrong]) => {
+      const b = el("button", { type: "button" }, label);
+      b.addEventListener("click", () => {
+        mark(s, wrong);
+        notice("");
+        renderListen();
+        window.scrollTo(0, 0);
+      });
+      return b;
+    });
+    // 해석 가리기와 상관없이 정답은 바로 보여줍니다
+    const hide = settings.hideMeaning;
+    settings.hideMeaning = false;
+    const answer = card(s);
+    settings.hideMeaning = hide;
+    $("list").replaceChildren(status, el("div", { className: "judge" }, ...answers), answer);
+  });
+
+  const first = controls.querySelector("button");
+  play(s.id, "normal", first, true);
+}
+
+/* ---------- 단어장 ---------- */
+
+const USAGE = {
+  daily: "일상에서 자주 써요",
+  subculture: "애니·게임에서 주로 써요",
+  both: "일상과 애니·게임 모두에서 써요",
+  rare: "자주 쓰는 말은 아니에요",
+};
+const same = (text) => text.normalize("NFKC").replace(/\s+/g, "");
+
+function wordCard(w) {
+  return el("article", { className: "card" },
+    furigana(w.word),
+    el("p", { className: "reading" }, `읽기: ${w.reading}`),
+    el("p", { className: "pron" }, w.pron),
+    meaning(w.meaning),
+    playRow(w.id),
+    el("p", { className: "usage" }, USAGE[w.usage] || w.usage),
+    ...(w.origin ? [el("p", { className: "note" }, `어원: ${w.origin}`)] : []),
+    ...(w.note ? [el("p", { className: "note" }, w.note)] : []),
+    extra("예문", w.example, `${w.id}-ex`));
+}
+
+// 복사해서 Claude에게 그대로 붙여 넣는 글
+const request = () => ["단어장 정리해줘. 정리한 뒤 main에도 반영해줘.", ...inbox.map((t) => `- ${t}`)].join("\n");
+
+async function copyRequest(box) {
+  try {
+    await navigator.clipboard.writeText(request());
+    box.hidden = true;
+    notice("복사했어요. Claude Code에 붙여 넣으세요.");
+  } catch {
+    box.value = request();
+    box.hidden = false;
+    box.select();
+    notice("자동 복사가 안 돼요. 아래 글을 길게 눌러 복사해 주세요.");
+  }
+}
+
+function renderWords() {
+  const input = el("input", { type: "text", placeholder: "들리는 대로 (한글·히라가나)", autocomplete: "off", ariaLabel: "모르는 단어" });
+  const form = el("form", { className: "add" }, input, el("button", { type: "submit" }, "추가"));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    if (inbox.some((t) => same(t) === same(text))) return notice("이미 적어 둔 단어예요.");
+    if (words.some((w) => [w.heard, plain(w.word)].some((t) => same(t) === same(text)))) {
+      return notice("이미 단어장에 정리된 단어예요.");
+    }
+    inbox.push(text);
+    save("jp.inbox", inbox);
+    notice("");
+    renderWords();
+    $("list").querySelector("input").focus();
+  });
+
+  const pending = inbox.map((text, i) => {
+    const remove = el("button", { type: "button", ariaLabel: `${text} 삭제` }, "✕");
+    remove.addEventListener("click", () => {
+      inbox.splice(i, 1);
+      save("jp.inbox", inbox);
+      renderWords();
+    });
+    return el("li", {}, el("span", {}, text), remove);
+  });
+  const box = el("textarea", { hidden: true, readOnly: true, rows: 6 });
+  const copy = el("button", { type: "button", className: "big" }, "📋 Claude에게 보낼 내용 복사");
+  copy.addEventListener("click", () => copyRequest(box));
+
+  const waiting = el("article", { className: "card" },
+    el("p", { className: "hint" }, "모르는 단어를 적어 두세요"), form,
+    ...(inbox.length
+      ? [el("p", { className: "status" }, `정리 대기 ${inbox.length}개`), el("ul", { className: "inbox" }, ...pending), copy, box]
+      : []));
+  $("list").replaceChildren(waiting, ...[...words].reverse().map(wordCard));
+}
+
+/* ---------- 화면 ---------- */
+
+function renderTabs() {
   const tabs = [{ id: "all", name: "전체" }, { id: "favorites", name: "★ 즐겨찾기" }, ...data.categories];
   if (!tabs.some((t) => t.id === category)) category = "all";
   const left = $("tabs").scrollLeft;
@@ -127,11 +302,31 @@ function render() {
     return b;
   }));
   $("tabs").scrollLeft = left;
+}
 
-  const shown = data.sentences.filter((s) =>
-    category === "all" ? true : category === "favorites" ? favorites.has(s.id) : s.category === category);
-  const empty = category === "favorites" ? "☆을 눌러 즐겨찾기에 담아 보세요." : "문장이 없어요.";
-  $("list").replaceChildren(...(shown.length ? shown.map(card) : [el("p", { className: "empty" }, empty)]));
+function render() {
+  stop();
+  if (!["list", "listen", "words"].includes(mode)) mode = "list";
+  for (const b of document.querySelectorAll("[data-mode]")) {
+    b.setAttribute("aria-pressed", b.dataset.mode === mode);
+  }
+  $("tabs").hidden = mode === "words";
+  document.querySelector('[data-setting="hideMeaning"]').hidden = mode === "listen";
+  renderTabs();
+  if (mode === "words") return renderWords();
+  if (mode === "listen") return renderListen();
+  const shown = inCategory();
+  $("list").replaceChildren(...(shown.length ? shown.map(card) : [emptyText()]));
+}
+
+for (const b of document.querySelectorAll("[data-mode]")) {
+  b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    save("jp.mode", mode);
+    notice("");
+    render();
+    window.scrollTo(0, 0);
+  });
 }
 
 function applySettings() {
@@ -148,7 +343,7 @@ for (const b of document.querySelectorAll("[data-setting]")) {
     settings[name] = !settings[name];
     save("jp.settings", settings);
     applySettings();
-    if (name === "hideMeaning") render();
+    if (name === "hideMeaning") render(); // 듣기 연습에서는 이 버튼이 숨겨집니다
   });
 }
 
@@ -166,6 +361,14 @@ async function init() {
     return notice("문장을 불러오지 못했어요. index.html을 직접 열지 말고 README의 실행 방법을 따라 주세요.");
   }
   audioManifest = await fetchJson("audio/manifest.json").catch(() => ({}));
+  words = (await fetchJson("data/words.json").catch(() => ({ words: [] }))).words;
+  // 정리가 끝난 단어는 대기 목록에서 뺍니다
+  const done = new Set(words.flatMap((w) => [same(w.heard), same(plain(w.word))]));
+  const left = inbox.filter((t) => !done.has(same(t)));
+  if (left.length !== inbox.length) {
+    inbox = left;
+    save("jp.inbox", inbox);
+  }
   render();
 }
 init();

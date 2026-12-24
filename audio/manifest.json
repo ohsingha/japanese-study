@@ -1,4 +1,164 @@
 {
+ "casual-001": {
+  "normal": "98a4bf8c6f",
+  "slow": "0e82fbe457"
+ },
+ "casual-001-polite": {
+  "normal": "f68ffc2675",
+  "slow": "0b55655690"
+ },
+ "casual-002": {
+  "normal": "feadf01b22",
+  "slow": "fcb6a8b649"
+ },
+ "casual-002-polite": {
+  "normal": "c39d5bac55",
+  "slow": "751cd04dde"
+ },
+ "casual-003": {
+  "normal": "0d9619cca3",
+  "slow": "728ae0457c"
+ },
+ "casual-003-polite": {
+  "normal": "4bdb4d3776",
+  "slow": "b4a9eceb03"
+ },
+ "casual-004": {
+  "normal": "4c341f7647",
+  "slow": "35f66facd9"
+ },
+ "casual-004-polite": {
+  "normal": "2cd51e51c3",
+  "slow": "2ef0f135b4"
+ },
+ "casual-005": {
+  "normal": "d8e41cdfdd",
+  "slow": "a0ee9cc61f"
+ },
+ "casual-005-polite": {
+  "normal": "e2626fb920",
+  "slow": "67f6d39f48"
+ },
+ "casual-006": {
+  "normal": "0fa8e7f870",
+  "slow": "a1beaca8f6"
+ },
+ "casual-006-polite": {
+  "normal": "c6bc5c0195",
+  "slow": "33fb270119"
+ },
+ "casual-007": {
+  "normal": "360993ea5a",
+  "slow": "b3b16ba1b3"
+ },
+ "casual-007-polite": {
+  "normal": "6cd2271a3a",
+  "slow": "08cf954580"
+ },
+ "casual-008": {
+  "normal": "af2ef710b8",
+  "slow": "257cc02c78"
+ },
+ "casual-008-polite": {
+  "normal": "6d6621ebe1",
+  "slow": "3cbd5911f5"
+ },
+ "casual-009": {
+  "normal": "08121b693e",
+  "slow": "2d842cd725"
+ },
+ "casual-009-polite": {
+  "normal": "27f6234a03",
+  "slow": "97d8b303dd"
+ },
+ "casual-010": {
+  "normal": "10f59f768c",
+  "slow": "4562dd6afb"
+ },
+ "casual-010-polite": {
+  "normal": "ccc90d7d78",
+  "slow": "3ff5ad464d"
+ },
+ "convenience-001": {
+  "normal": "b50b58fc5f",
+  "slow": "d8a03efe40"
+ },
+ "convenience-001-reply": {
+  "normal": "1f74c037ea",
+  "slow": "a603301851"
+ },
+ "convenience-002": {
+  "normal": "5d8f1609d7",
+  "slow": "041824abc2"
+ },
+ "convenience-002-reply": {
+  "normal": "40608a25be",
+  "slow": "fb43cfebb3"
+ },
+ "convenience-003": {
+  "normal": "ec62192be1",
+  "slow": "f6cccaaaf7"
+ },
+ "convenience-003-reply": {
+  "normal": "a080fafe53",
+  "slow": "7b2d14170d"
+ },
+ "convenience-004": {
+  "normal": "fb8e47c205",
+  "slow": "c7e3ef1492"
+ },
+ "convenience-004-reply": {
+  "normal": "d6eebd6a53",
+  "slow": "e9847bf924"
+ },
+ "convenience-005": {
+  "normal": "675345f24c",
+  "slow": "29e4e2d166"
+ },
+ "convenience-005-reply": {
+  "normal": "b84ffffc1d",
+  "slow": "a7bf437dd9"
+ },
+ "convenience-006": {
+  "normal": "a5da8de817",
+  "slow": "33503a8a99"
+ },
+ "convenience-006-reply": {
+  "normal": "ce4a8020ad",
+  "slow": "11c6953c76"
+ },
+ "convenience-007": {
+  "normal": "eb1d24eb19",
+  "slow": "50bcf06abe"
+ },
+ "convenience-007-reply": {
+  "normal": "c35011919c",
+  "slow": "22b495b15e"
+ },
+ "convenience-008": {
+  "normal": "b81a31fc1b",
+  "slow": "7be284e491"
+ },
+ "convenience-008-reply": {
+  "normal": "acda4a773f",
+  "slow": "a5160cc2ff"
+ },
+ "convenience-009": {
+  "normal": "c524342baa",
+  "slow": "893fa1ec3e"
+ },
+ "convenience-009-reply": {
+  "normal": "e26921b6a1",
+  "slow": "76c1fbd36c"
+ },
+ "convenience-010": {
+  "normal": "a9d7c21094",
+  "slow": "c69ff175b3"
+ },
+ "convenience-010-reply": {
+  "normal": "e31fa1b0f3",
+  "slow": "00c3f6ee4d"
+ },
  "daily-001": {
   "normal": "dca505ce32",
   "slow": "efcc46b689"
@@ -238,5 +398,13 @@
  "transport-010": {
   "normal": "f50b55e59b",
   "slow": "cf916b050a"
+ },
+ "word-001": {
+  "normal": "5d14f24185",
+  "slow": "8352ac3c7c"
+ },
+ "word-001-ex": {
+  "normal": "538ffdf30e",
+  "slow": "36ddac8b96"
  }
 }

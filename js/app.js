@@ -66,7 +66,7 @@ async function play(id, speed, button, auto = false) {
   stop();
   notice("");
   const version = audioManifest[id]?.[speed];
-  if (!version) return notice("음성 파일이 아직 없어요.");
+  if (!version) { notice("음성 파일이 아직 없어요."); return false; }
   const file = speed === "normal" ? id : `${id}-${speed}`;
   player.src = `audio/${file}.mp3?v=${version}`;
   playingButton = button;
@@ -78,9 +78,16 @@ async function play(id, speed, button, auto = false) {
     stop();
     if (auto && e.name === "NotAllowedError") return; // 누르기 전 자동 재생은 브라우저가 막습니다
     notice("음성을 재생하지 못했어요. 인터넷 연결을 확인해 주세요.");
+    return false;
   }
 }
-player.addEventListener("ended", stop);
+let onHeard = null;                                 // 지금 화면이 "다 들었다"를 기다릴 때
+player.addEventListener("ended", () => {
+  stop();
+  const done = onHeard;
+  onHeard = null;
+  done?.();
+});
 
 function meaning(text) {
   const button = el("button", { type: "button", className: "ko" });
@@ -102,6 +109,21 @@ function playRow(audioId) {
     b.addEventListener("click", () => play(audioId, speed, b));
     return b;
   }));
+}
+
+function listenRow(audioId, heard, failed) {
+  const controls = playRow(audioId);
+  controls.firstChild.textContent = "▶ 다시 듣기";
+  const listen = (speed, button, auto) => {
+    onHeard = heard;
+    play(audioId, speed, button, auto).then((ok) => { if (ok === false) failed(); });
+  };
+  for (const button of controls.children) {
+    const fresh = button.cloneNode(true);
+    fresh.addEventListener("click", () => listen(fresh.dataset.speed, fresh));
+    button.replaceWith(fresh);
+  }
+  return { controls, start: () => listen("normal", controls.firstChild, true) };
 }
 
 const BY = { them: "👂 듣는 말", me: "🗣 내가 하는 말", both: "👂🗣 둘 다 쓰는 말" };
@@ -207,12 +229,55 @@ function visit(s, track = false) {
   if (track && !seen.has(s.id)) {
     seen.add(s.id);
     save("jp.seen", [...seen]);
+    enroll([s.id]);
   }
 }
 
-// 듣기 연습 기록에서 오늘까지 복습할 문항
-const dueItems = (s) => quizItems([s]).filter(isDue);
-const dueSentences = () => data.sentences.filter((s) => dueItems(s).length);
+const DAILY_LIMIT = 30;                            // 하루에 새로 꺼내는 복습 문장 수
+
+// 오늘 판정한 복습(done)과 오늘 틀린 것(wrong)
+function todayLog() {
+  const log = load("jp.reviewLog", null);
+  return log?.date === dayString() ? log : { date: dayString(), done: [], wrong: [] };
+}
+
+// 오늘 복습할 것: 틀린 것, 오래 밀린 것부터 30개까지. 넘는 것은 날짜를 바꾸지 않고 남겨 둡니다
+function todayReviews() {
+  const due = quizItems(data.sentences).filter(isDue);
+  const log = todayLog();
+  // 오늘 틀린 것은 상한과 상관없이 다시 나옵니다 ("몰랐어 = 오늘 다시")
+  const again = due.filter((x) => log.wrong.includes(x.id) || log.done.includes(x.id));
+  const rest = due.filter((x) => !again.includes(x)).sort((a, b) =>
+    isWeak(b) - isWeak(a) || review[a.id].due.localeCompare(review[b.id].due));
+  const room = Math.max(DAILY_LIMIT - log.done.length, 0);
+  return { queue: [...again, ...rest.slice(0, room)], deferred: Math.max(rest.length - room, 0) };
+}
+
+// 판정 하나를 반영합니다
+function judge(x, wrong) {
+  const log = todayLog();
+  if (review[x.id] && isDue(x) && !log.done.includes(x.id)) log.done.push(x.id);
+  if (wrong && !log.wrong.includes(x.id)) log.wrong.push(x.id);
+  save("jp.reviewLog", log);
+  mark(x, wrong);
+}
+
+// 본 새 문장은 내일 복습에 넣습니다 (틀림 표시 없이, 기존 기록은 그대로). 맞히면 7일 → 14일 → 30일
+function enroll(ids) {
+  const added = ids.filter((id) => !review[id] && data.sentences.some((s) => s.id === id));
+  for (const id of added) review[id] = { weak: 0, level: 2, due: dayString(1) };
+  if (added.length) save("jp.review", review);
+}
+
+// 테스트에서 맞히면 7일 뒤로. "다시 연습" 중인 문장은 두 번 규칙을 지키려고 건드리지 않습니다
+function passTest(id) {
+  const old = review[id];
+  const later = dayString(GAPS[2]);
+  if (old?.weak || old?.due >= later) return;
+  review[id] = { weak: 0, level: Math.max(old?.level ?? 0, 3), due: later };
+  save("jp.review", review);
+}
+
 // 아직 완료하지 않은 가장 이른 일차에서 안 본 문장
 const newSentences = () => (days().find((d) => !dayDone(d)) ?? []).filter((s) => !seen.has(s.id));
 
@@ -266,11 +331,10 @@ function startTest(i) {
 // 새 문제를 낼 때만 보기를 정하고 음성을 자동으로 틉니다
 function askQuestion() {
   const s = test.queue[test.index];
-  if (s) Object.assign(test, { choices: choicesFor(s, days()[test.i]), picked: null });
+  if (s) Object.assign(test, { choices: choicesFor(s, days()[test.i]), picked: null, heard: false });
   render();
   window.scrollTo(0, 0);
-  const first = s && $("list").querySelector(".play button");
-  if (first) play(s.id, "normal", first, true);
+  if (s) startListening?.();
 }
 
 function answerQuestion(choice) {
@@ -278,10 +342,12 @@ function answerQuestion(choice) {
   stop();
   test.picked = choice;
   studied();
-  // 틀린 문장만 복습에 등록합니다. 4지선다는 찍어서 맞힐 수 있어 맞힌 것은 기록을 바꾸지 않습니다
+  // 틀리면 오늘 복습에, 맞히면 7일 뒤 복습에 넣습니다
   if (choice !== s.ko) {
     test.wrong.push(s);
-    mark({ id: s.id }, true);
+    judge({ id: s.id }, true);
+  } else {
+    passTest(s.id);
   }
   render();
   window.scrollTo(0, 0);
@@ -301,13 +367,21 @@ function renderTest() {
   }
   const head = el("p", { className: "status" }, `${i + 1}일차 테스트 ${index + 1}/${queue.length}`);
   if (picked === null) {
-    const replay = playRow(s.id);
-    replay.firstChild.textContent = "▶ 다시 듣기";
+    const list = el("div", { className: "choices" }, ...choices.map((text) => navButton(text, () => answerQuestion(text))));
+    const hint = el("p", { className: "hint" });
+    const show = () => {
+      test.heard = true;
+      list.hidden = false;
+      hint.textContent = "🎧 뜻을 골라 주세요";
+    };
+    hint.textContent = "🎧 음성이 끝나면 보기가 나와요";
+    list.hidden = true;
+    // 음성이 아예 안 나오는 경우에도 막히지 않게 보기를 엽니다
+    const { controls, start } = listenRow(s.id, show, show);
+    startListening = start;
+    if (test.heard) show();
     return $("list").replaceChildren(head,
-      el("article", { className: "card quiz" },
-        el("p", { className: "hint" }, "🎧 듣고 뜻을 골라 주세요"), replay),
-      el("div", { className: "choices" }, ...choices.map((text) => navButton(text, () => answerQuestion(text)))),
-      back);
+      el("article", { className: "card quiz" }, hint, controls), list, back);
   }
   const right = picked === s.ko;
   const next = navButton(index + 1 < queue.length ? "다음 문제 ▶" : "결과 보기", () => {
@@ -324,6 +398,15 @@ function renderTest() {
     el("p", { className: "score" }, right ? "⭕ 정답" : "❌ 오답"),
     ...(right ? [] : [el("p", { className: "status" }, `고른 답: ${picked}`)]),
     next, answer, back);
+}
+
+// 판정 뒤에 보여 주는 정답 카드. 해석 가리기와 상관없이 뜻을 바로 보여줍니다
+function shownAnswer(item) {
+  const hide = settings.hideMeaning;
+  settings.hideMeaning = false;
+  const answer = answerCard(item);
+  settings.hideMeaning = hide;
+  return answer;
 }
 
 /* ---------- 문장 ---------- */
@@ -372,32 +455,44 @@ function listCard(s) {
 }
 
 function todayCard() {
-  const due = dueSentences().length;
+  const { queue, deferred } = todayReviews();
+  const due = queue.length;
   const fresh = newSentences().length;
   const start = navButton("시작", startSession);
   start.disabled = !due && !fresh;
   return el("section", { className: "today" },
     el("div", {},
       el("strong", {}, "오늘의 학습"),
-      el("p", {}, `오늘 복습 ${due}문장 · ${fresh ? `새 문장 ${fresh}개` : "모든 일차 완료"}`)),
+      el("p", {}, `오늘 복습 ${due}문장 · ${fresh ? `새 문장 ${fresh}개` : "모든 일차 완료"}`),
+      ...(deferred ? [el("p", {}, `하루 ${DAILY_LIMIT}문장을 넘는 ${deferred}개는 내일로 미뤘어요`)] : [])),
     start);
 }
 
 function startSession() {
   const steps = [
-    ...dueSentences().map((s) => ({ s, review: true })),
+    ...todayReviews().queue.map((item) => ({ s: item.sentence, item, review: true })),
     ...newSentences().map((s) => ({ s, review: false })),
   ];
   const reviews = steps.filter((x) => x.review).length;
-  session = { steps, index: 0, reviews, fresh: steps.length - reviews, feedback: "" };
+  session = { steps, index: 0, reviews, fresh: steps.length - reviews, feedback: "", heard: false };
   go("session");
+  playStep();
+}
+
+// 복습 카드는 음성부터 들려줍니다. 자동 재생이 막히면 ▶ 다시 듣기를 누르면 됩니다
+let startListening = null;
+function playStep() {
+  const step = session.steps[session.index];
+  if (step?.review) startListening?.();
 }
 
 function advance() {
   session.index += 1;
   session.feedback = "";
+  session.heard = false;
   render();
   window.scrollTo(0, 0);
+  playStep();
 }
 
 function renderSession() {
@@ -415,19 +510,39 @@ function renderSession() {
     ? `복습 ${index + 1}/${reviews}`
     : `${reviews ? "" : "복습 없음 · "}새 문장 ${index - reviews + 1}/${fresh}`;
   const head = el("p", { className: "status" }, progress);
-  if (session.feedback) return $("list").replaceChildren(head, feedback(session.feedback, advance), quit);
+  if (session.feedback) {
+    return $("list").replaceChildren(head, feedback(session.feedback, advance), shownAnswer(step.item), quit);
+  }
+  if (!step.review) {
+    visit(step.s, true);
+    return $("list").replaceChildren(head, bigCard(step.s), row(navButton("다음 ▶", advance)), quit);
+  }
 
-  visit(step.s, true);
-  const actions = step.review
-    ? judgeRow((wrong) => {
-      const items = dueItems(step.s);
-      for (const x of items) mark(x, wrong);
-      session.feedback = items.length ? nextText(items) : "이미 반영했어요";
-      render();
-      window.scrollTo(0, 0);
-    })
-    : row(navButton("다음 ▶", advance));
-  $("list").replaceChildren(head, bigCard(step.s), actions, quit);
+  // 복습: 원문과 뜻은 숨긴 채로, 다 들은 뒤에 판정합니다
+  studied();
+  const { item } = step;
+  const actions = judgeRow((wrong) => {
+    stop();
+    judge(item, wrong);
+    session.feedback = nextText([item]);
+    render();
+    window.scrollTo(0, 0);
+  });
+  const allow = () => {
+    session.heard = true;
+    for (const b of actions.children) b.disabled = false;
+    hint.textContent = item.by === "me" ? "🎧 따라 말해 보고 판정해 주세요" : "🎧 뜻을 떠올렸으면 판정해 주세요";
+  };
+  const hint = el("p", { className: "hint" }, "🎧 음성을 끝까지 듣고 판정해 주세요");
+  const skip = row(navButton("음성이 안 나와요 · 건너뛰기", advance));
+  skip.hidden = true;
+  const { controls, start } = listenRow(item.id, allow, () => { skip.hidden = false; });
+  startListening = start;
+  for (const b of actions.children) b.disabled = true;
+  if (session.heard) allow();
+  $("list").replaceChildren(head,
+    el("article", { className: "card quiz" }, byTag(item.by), hint, controls),
+    actions, skip, quit);
 }
 
 function renderDays() {
@@ -636,7 +751,7 @@ function renderListen() {
   reveal.addEventListener("click", () => {
     stop();
     const answers = judgeRow((wrong) => {
-      mark(item, wrong);
+      judge(item, wrong);
       studied();
       stop();
       $("list").replaceChildren(feedback(nextText([item]), () => { renderListen(); window.scrollTo(0, 0); }));
@@ -763,6 +878,7 @@ function renderTabs() {
 
 function render() {
   stop();
+  onHeard = null;
   if (!["list", "listen", "words"].includes(mode)) mode = "list";
   for (const b of document.querySelectorAll("[data-mode]")) {
     b.setAttribute("aria-pressed", b.dataset.mode === mode);
@@ -900,6 +1016,7 @@ async function init() {
     save("jp.inbox", inbox);
   }
   setupBackup();
+  enroll([...seen]); // 예전에 본 문장도 복습에서 빠지지 않게
   render();
 }
 init();

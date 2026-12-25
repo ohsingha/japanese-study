@@ -53,6 +53,9 @@
 VOICEVOX `剣崎雌雄` ノーマル 한 목소리만 쓴다 → `audio/`. 화면의 `VOICEVOX:剣崎雌雄` 크레딧은 필수.
 Nanami(edge-tts)는 약관 문제로 뺐다. 다시 넣거나 다른 음성 엔진으로 바꾸려면 사용자에게 먼저 묻는다.
 
+`？`가 있는 예·아니요 질문은 끝 음절을 높여 만든다(`generate_audio.py`의 `RISE`). 의문사 질문은 제외하며,
+규칙과 다른 문장은 항목에 `"rise": true/false`를 적는다.
+
 엔진 켜기 (`ffmpeg` 필요):
 
 ```bash

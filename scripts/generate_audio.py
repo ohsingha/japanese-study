@@ -31,6 +31,12 @@ VOICEVOX_SPEEDS = {"normal": 1.0, "slow": 0.7}
 RUBY = re.compile(r"\{([^{}|]+)\|([^{}|]+)\}")
 KANJI = re.compile(r"[\u3400-\u9fff々]")
 KATAKANA = re.compile(r"[\u30a1-\u30fa]")
+# 예·아니요 질문은 마지막 음절을 높고 길게 해서 끝이 올라가게 합니다.
+# (VOICEVOX 기본 질문 올림은 이 목소리에서 거의 들리지 않습니다)
+RISE = 0.55        # 마지막 음절 높이에 더하는 값
+RISE_LENGTH = 0.2  # 마지막 음절의 최소 길이(초)
+# 의문사가 있는 질문은 그대로 둡니다. 何か·なんか·いつも는 의문사가 아닙니다
+WH = re.compile(r"(?:何|なに|なん)(?!か)|どこ|いつ(?!も)|だれ|誰|どう(?!ぞ)|どれ|どっち|どちら|いくら|いくつ|どんな|どの")
 USAGES = ("daily", "subculture", "both", "rare")
 SPEAKERS = ("them", "me", "both")  # 듣는 말, 내가 하는 말, 둘 다
 
@@ -145,8 +151,16 @@ def speech_text(item, ja):
     return item.get("tts") or plain(ja)
 
 
-def digest(text, speed):
-    return hashlib.sha1(f"{VOICEVOX_SPEAKER}|{speed}|{text}".encode()).hexdigest()[:10]
+# 끝을 올려 읽을 질문인지. 규칙과 다른 항목은 "rise": true/false 로 적습니다
+def is_rising(item, ja):
+    if "？" not in speech_text(item, ja):
+        return False
+    return item.get("rise", not WH.search(plain(ja)))
+
+
+def digest(text, speed, rise=False):
+    tag = f"|rise{RISE}" if rise else ""
+    return hashlib.sha1(f"{VOICEVOX_SPEAKER}|{speed}|{text}{tag}".encode()).hexdigest()[:10]
 
 
 def filename(sid, speed):
@@ -175,19 +189,31 @@ def speaker_id():
     return _speaker
 
 
-async def voicevox_synthesize(text, speed, path):
+def raise_questions(query):
+    for phrase in query["accent_phrases"]:
+        last = phrase["moras"][-1]
+        # 소리가 없는 음절(pitch 0)은 엔진의 기본 질문 올림에 맡깁니다
+        if phrase["is_interrogative"] and last["pitch"] > 0:
+            last["pitch"] = min(last["pitch"] + RISE, 6.0)
+            last["vowel_length"] = max(last["vowel_length"], RISE_LENGTH)
+            phrase["is_interrogative"] = False
+
+
+async def voicevox_synthesize(text, speed, path, rise):
     query = json.loads(voicevox("/audio_query", {"speaker": speaker_id(), "text": text}, post=True))
     query["speedScale"] = speed
+    if rise:
+        raise_questions(query)
     wav = voicevox("/synthesis", {"speaker": speaker_id()}, json.dumps(query).encode(), post=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "pipe:0", "-ac", "1", "-b:a", "48k",
                     "-f", "mp3", str(path)], input=wav, check=True)
 
 
-async def make(text, speed, path):
+async def make(text, speed, path, rise):
     tmp = path.with_suffix(".part")
     for attempt in range(3):
         try:
-            await voicevox_synthesize(text, speed, tmp)
+            await voicevox_synthesize(text, speed, tmp, rise)
             if tmp.stat().st_size == 0:
                 raise RuntimeError("빈 파일")
             tmp.replace(path)
@@ -204,17 +230,17 @@ async def generate(items):
     manifest = AUDIO / "manifest.json"
     old = json.loads(manifest.read_text("utf-8")) if manifest.exists() else {}
     new, made, failed = {}, 0, None
-    for aid, text in items:
+    for aid, text, rise in items:
         for speed, value in VOICEVOX_SPEEDS.items():
             path = AUDIO / filename(aid, speed)
-            h = digest(text, value)
+            h = digest(text, value, rise)
             if old.get(aid, {}).get(speed) == h and path.exists():
                 new.setdefault(aid, {})[speed] = h
                 continue
             if failed:
                 continue
             try:
-                await make(text, value, path)
+                await make(text, value, path, rise)
             except Exception as e:
                 failed = f"{aid} ({speed}): {type(e).__name__}: {e}"
                 continue
@@ -284,7 +310,7 @@ def main():
     if "--check-reading" in sys.argv:
         check_reading(items)
         return 0
-    if not asyncio.run(generate([(aid, speech_text(i, ja)) for aid, i, ja in items])):
+    if not asyncio.run(generate([(aid, speech_text(i, ja), is_rising(i, ja)) for aid, i, ja in items])):
         print("VOICEVOX 엔진이 켜져 있는지 확인하세요. (CLAUDE.md 참고)", file=sys.stderr)
         return 1
     return 0
